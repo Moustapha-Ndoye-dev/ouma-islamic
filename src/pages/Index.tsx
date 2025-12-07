@@ -1,10 +1,11 @@
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import HeroSection from "@/components/sections/HeroSection";
-import CoursesSection from "@/components/sections/CoursesSection";
-import FeaturesSection from "@/components/sections/FeaturesSection";
-import RolesSection from "@/components/sections/RolesSection";
-import CTASection from "@/components/sections/CTASection";
+import HeroSection from "@/features/landing/components/HeroSection";
+import CoursesShowcase from "@/features/landing/components/CoursesShowcase";
+import FeaturesGrid from "@/features/landing/components/FeaturesGrid";
+import TestimonialsSection from "@/features/landing/components/TestimonialsSection";
+import PricingSection from "@/features/landing/components/PricingSection";
+import CTASection from "@/features/landing/components/CTASection";
 
 const Index = () => {
   return (
@@ -12,9 +13,10 @@ const Index = () => {
       <Header />
       <main>
         <HeroSection />
-        <CoursesSection />
-        <FeaturesSection />
-        <RolesSection />
+        <CoursesShowcase />
+        <FeaturesGrid />
+        <TestimonialsSection />
+        <PricingSection />
         <CTASection />
       </main>
       <Footer />
