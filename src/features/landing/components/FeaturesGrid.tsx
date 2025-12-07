@@ -76,16 +76,16 @@ const FeaturesGrid = () => {
   const { ref, isVisible } = useScrollAnimation<HTMLDivElement>();
 
   return (
-    <section id="fonctionnalites" className="py-24 md:py-32 bg-background relative overflow-hidden">
+    <section id="fonctionnalites" className="py-20 lg:py-28 bg-background relative overflow-hidden">
       {/* Background Pattern */}
       <div className="absolute inset-0 islamic-pattern opacity-30" />
       
-      <div className="container mx-auto px-4 relative z-10">
+      <div className="container mx-auto px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <div 
           ref={ref}
           className={cn(
-            "text-center max-w-3xl mx-auto mb-16 transition-all duration-700",
+            "text-center max-w-3xl mx-auto mb-12 lg:mb-16 transition-all duration-700",
             isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
           )}
         >

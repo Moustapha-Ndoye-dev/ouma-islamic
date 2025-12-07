@@ -2,6 +2,7 @@ import { Star, Quote } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { GlassCard } from "@/shared/components/GlassCard";
 import { useScrollAnimation } from "@/shared/hooks/useScrollAnimation";
+import { UserAvatar } from "@/shared/components/UserAvatar";
 import { cn } from "@/lib/utils";
 
 interface Testimonial {
@@ -19,7 +20,7 @@ const testimonials: Testimonial[] = [
     id: 1,
     name: "Fatima Diallo",
     role: "Étudiante depuis 8 mois",
-    avatar: "👩🏾",
+    avatar: "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=100&h=100&fit=crop&crop=face",
     content: "Al-Quran Academy a transformé ma façon d'apprendre le Coran. Les professeurs sont patients et les cours sont très bien structurés. J'ai mémorisé Juz Amma en seulement 3 mois!",
     rating: 5,
     country: "🇸🇳 Sénégal",
@@ -28,7 +29,7 @@ const testimonials: Testimonial[] = [
     id: 2,
     name: "Ahmed Ben Salem",
     role: "Étudiant depuis 1 an",
-    avatar: "👨🏽",
+    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face",
     content: "En tant que professionnel avec peu de temps libre, j'apprécie la flexibilité de la plateforme. Je peux étudier à mon rythme tout en bénéficiant d'un suivi personnalisé.",
     rating: 5,
     country: "🇫🇷 France",
@@ -37,7 +38,7 @@ const testimonials: Testimonial[] = [
     id: 3,
     name: "Khadija Ouédraogo",
     role: "Étudiante depuis 6 mois",
-    avatar: "👩🏿",
+    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop&crop=face",
     content: "Le cours de Tajwid m'a permis de corriger des erreurs que je faisais depuis des années. La qualité audio des récitations est exceptionnelle.",
     rating: 5,
     country: "🇨🇮 Côte d'Ivoire",
@@ -46,7 +47,7 @@ const testimonials: Testimonial[] = [
     id: 4,
     name: "Youssef El Amrani",
     role: "Professeur partenaire",
-    avatar: "👨🏻",
+    avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face",
     content: "Enseigner sur Al-Quran Academy est un vrai plaisir. La plateforme offre tous les outils nécessaires pour créer des cours de qualité et suivre la progression des étudiants.",
     rating: 5,
     country: "🇲🇦 Maroc",
@@ -57,13 +58,13 @@ const TestimonialsSection = () => {
   const { ref, isVisible } = useScrollAnimation<HTMLDivElement>();
 
   return (
-    <section className="py-24 md:py-32 bg-background relative overflow-hidden">
-      <div className="container mx-auto px-4">
+    <section className="py-20 lg:py-28 bg-background relative overflow-hidden">
+      <div className="container mx-auto px-6 lg:px-8">
         {/* Section Header */}
         <div 
           ref={ref}
           className={cn(
-            "text-center max-w-3xl mx-auto mb-16 transition-all duration-700",
+            "text-center max-w-3xl mx-auto mb-12 lg:mb-16 transition-all duration-700",
             isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
           )}
         >
@@ -110,9 +111,11 @@ const TestimonialsSection = () => {
 
                   {/* Author */}
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full neu-inset flex items-center justify-center text-xl">
-                      {testimonial.avatar}
-                    </div>
+                    <UserAvatar 
+                      src={testimonial.avatar} 
+                      name={testimonial.name} 
+                      size="md" 
+                    />
                     <div>
                       <p className="font-semibold text-sm">{testimonial.name}</p>
                       <p className="text-xs text-muted-foreground">
@@ -128,7 +131,7 @@ const TestimonialsSection = () => {
 
         {/* Trust Stats */}
         <div className={cn(
-          "mt-16 grid grid-cols-2 md:grid-cols-4 gap-8 max-w-3xl mx-auto transition-all duration-700 delay-500",
+          "mt-12 lg:mt-16 grid grid-cols-2 md:grid-cols-4 gap-8 max-w-3xl mx-auto transition-all duration-700 delay-500",
           isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
         )}>
           {[
