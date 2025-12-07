@@ -13,7 +13,7 @@ const CTASection = () => {
   ];
 
   return (
-    <section className="py-24 md:py-32 relative overflow-hidden">
+    <section className="py-20 lg:py-28 relative overflow-hidden">
       {/* Background Gradient */}
       <div 
         className="absolute inset-0"
@@ -31,7 +31,7 @@ const CTASection = () => {
       <div 
         ref={ref}
         className={cn(
-          "container mx-auto px-4 relative z-10 transition-all duration-1000",
+          "container mx-auto px-6 lg:px-8 relative z-10 transition-all duration-1000",
           isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
         )}
       >
