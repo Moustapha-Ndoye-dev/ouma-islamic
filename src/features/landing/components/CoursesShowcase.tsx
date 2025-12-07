@@ -1,4 +1,5 @@
 import { BookOpen, Clock, Users, Star, ArrowRight, Play } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { GlassCard } from "@/shared/components/GlassCard";
@@ -134,10 +135,12 @@ const CoursesShowcase = () => {
                 </div>
 
                 <div className="flex gap-4">
-                  <Button className="neu-button">
-                    Commencer le cours
-                    <ArrowRight className="w-4 h-4 ml-2" />
-                  </Button>
+                  <Link to="/course/1">
+                    <Button className="neu-button">
+                      Commencer le cours
+                      <ArrowRight className="w-4 h-4 ml-2" />
+                    </Button>
+                  </Link>
                   <Button variant="outline" className="group">
                     <Play className="w-4 h-4 mr-2 group-hover:scale-110 transition-transform" />
                     Aperçu
@@ -165,44 +168,45 @@ const CoursesShowcase = () => {
         {/* Other Courses */}
         <div className="grid md:grid-cols-2 gap-6">
           {courses.slice(1).map((course, index) => (
-            <GlassCard 
-              key={course.id} 
-              className={cn(
-                "p-6 transition-all duration-700",
-                isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
-              )}
-              style={{ transitionDelay: `${(index + 3) * 100}ms` } as React.CSSProperties}
-            >
-              <div className="flex items-start gap-4">
-                <div className="w-16 h-16 rounded-xl neu-inset flex items-center justify-center text-3xl flex-shrink-0">
-                  {course.image}
-                </div>
-                <div className="flex-1">
-                  <div className="flex items-start justify-between mb-2">
-                    <Badge className={getLevelStyles(course.level)}>
-                      {course.level}
-                    </Badge>
-                    <div className="flex items-center gap-1">
-                      <Star className="w-4 h-4 fill-gold text-gold" />
-                      <span className="font-semibold text-sm">{course.rating}</span>
+            <Link to={`/course/${course.id}`} key={course.id}>
+              <GlassCard 
+                className={cn(
+                  "p-6 transition-all duration-700 hover:scale-[1.02]",
+                  isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
+                )}
+                style={{ transitionDelay: `${(index + 3) * 100}ms` } as React.CSSProperties}
+              >
+                <div className="flex items-start gap-4">
+                  <div className="w-16 h-16 rounded-xl neu-inset flex items-center justify-center text-3xl flex-shrink-0">
+                    {course.image}
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-start justify-between mb-2">
+                      <Badge className={getLevelStyles(course.level)}>
+                        {course.level}
+                      </Badge>
+                      <div className="flex items-center gap-1">
+                        <Star className="w-4 h-4 fill-gold text-gold" />
+                        <span className="font-semibold text-sm">{course.rating}</span>
+                      </div>
+                    </div>
+                    <h3 className="font-bold mb-2 group-hover:text-primary transition-colors">
+                      {course.title}
+                    </h3>
+                    <p className="text-sm text-muted-foreground mb-4">
+                      {course.description}
+                    </p>
+                    <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                      <span>{course.lessons} leçons</span>
+                      <span>•</span>
+                      <span>{course.duration}</span>
+                      <span>•</span>
+                      <span>{course.students} étudiants</span>
                     </div>
                   </div>
-                  <h3 className="font-bold mb-2 group-hover:text-primary transition-colors">
-                    {course.title}
-                  </h3>
-                  <p className="text-sm text-muted-foreground mb-4">
-                    {course.description}
-                  </p>
-                  <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                    <span>{course.lessons} leçons</span>
-                    <span>•</span>
-                    <span>{course.duration}</span>
-                    <span>•</span>
-                    <span>{course.students} étudiants</span>
-                  </div>
                 </div>
-              </div>
-            </GlassCard>
+              </GlassCard>
+            </Link>
           ))}
         </div>
 
