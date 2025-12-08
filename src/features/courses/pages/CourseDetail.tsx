@@ -8,6 +8,7 @@ import Footer from "@/components/layout/Footer";
 import VideoPlayer from "../components/VideoPlayer";
 import LessonList from "../components/LessonList";
 import CourseProgress from "../components/CourseProgress";
+import AudioRecitationPlayer from "../components/AudioRecitationPlayer";
 import { mockCourses, type Lesson } from "../types";
 
 const CourseDetail = () => {
@@ -55,6 +56,12 @@ const CourseDetail = () => {
             <div className="lg:col-span-2 space-y-6">
               {/* Video player */}
               <VideoPlayer thumbnail={course.thumbnail} title={currentLesson?.title || course.title} />
+
+              {/* Audio Recitation Player */}
+              <AudioRecitationPlayer 
+                lessonTitle={currentLesson?.title || course.title}
+                reciterName={course.instructor}
+              />
 
               {/* Current lesson info */}
               {currentLesson && (
