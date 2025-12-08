@@ -96,55 +96,55 @@ const Header = () => {
         </div>
 
         {/* Mobile & Tablet Navigation */}
-        <div
-          className={cn(
-            "lg:hidden overflow-hidden transition-all duration-300 ease-out",
-            isMenuOpen ? "max-h-80 pb-4" : "max-h-0"
-          )}
-        >
-          <nav className="flex flex-col gap-2">
-            {navLinks.map((link) => {
-              if (link.href.startsWith("/") && !link.href.includes("#")) {
+        {isMenuOpen && (
+          <div className="lg:hidden absolute left-0 right-0 top-full bg-card/95 backdrop-blur-lg border-b border-border shadow-lg animate-in slide-in-from-top-2 fade-in duration-200">
+            <nav className="container mx-auto px-6 sm:px-8 py-4 flex flex-col gap-1">
+              {navLinks.map((link, index) => {
+                const style = { animationDelay: `${index * 50}ms` };
+                if (link.href.startsWith("/") && !link.href.includes("#")) {
+                  return (
+                    <Link
+                      key={link.label}
+                      to={link.href}
+                      className={cn(
+                        "px-4 py-3 text-sm font-medium hover:bg-accent rounded-lg transition-colors animate-in fade-in slide-in-from-left-2",
+                        link.href === location.pathname ? "text-primary bg-accent/50" : "text-muted-foreground hover:text-primary"
+                      )}
+                      style={style}
+                      onClick={() => setIsMenuOpen(false)}
+                    >
+                      {link.label}
+                    </Link>
+                  );
+                }
+                
                 return (
-                  <Link
+                  <a
                     key={link.label}
-                    to={link.href}
-                    className={cn(
-                      "px-4 py-2 text-sm font-medium hover:bg-accent rounded-lg transition-colors",
-                      link.href === location.pathname ? "text-primary" : "text-muted-foreground hover:text-primary"
-                    )}
+                    href={link.href}
+                    className="px-4 py-3 text-sm font-medium text-muted-foreground hover:text-primary hover:bg-accent rounded-lg transition-colors animate-in fade-in slide-in-from-left-2"
+                    style={style}
                     onClick={() => setIsMenuOpen(false)}
                   >
                     {link.label}
-                  </Link>
+                  </a>
                 );
-              }
-              
-              return (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  className="px-4 py-2 text-sm font-medium text-muted-foreground hover:text-primary hover:bg-accent rounded-lg transition-colors"
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  {link.label}
-                </a>
-              );
-            })}
-            <div className="flex flex-col gap-2 mt-2 px-4">
-              <Link to="/auth" onClick={() => setIsMenuOpen(false)}>
-                <Button variant="outline" size="sm" className="w-full">
-                  Connexion
-                </Button>
-              </Link>
-              <Link to="/auth" onClick={() => setIsMenuOpen(false)}>
-                <Button size="sm" className="w-full neu-button">
-                  S'inscrire
-                </Button>
-              </Link>
-            </div>
-          </nav>
-        </div>
+              })}
+              <div className="flex flex-col gap-2 mt-3 pt-3 border-t border-border animate-in fade-in slide-in-from-bottom-2" style={{ animationDelay: '200ms' }}>
+                <Link to="/auth" onClick={() => setIsMenuOpen(false)}>
+                  <Button variant="outline" size="sm" className="w-full">
+                    Connexion
+                  </Button>
+                </Link>
+                <Link to="/auth" onClick={() => setIsMenuOpen(false)}>
+                  <Button size="sm" className="w-full neu-button">
+                    S'inscrire
+                  </Button>
+                </Link>
+              </div>
+            </nav>
+          </div>
+        )}
       </div>
     </header>
   );
