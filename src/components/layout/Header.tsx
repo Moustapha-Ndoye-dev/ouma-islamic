@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Menu, X, BookOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -6,12 +7,14 @@ import ThemeToggle from "@/components/ThemeToggle";
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const location = useLocation();
+  const isHomePage = location.pathname === "/";
 
   const navLinks = [
-    { label: "Accueil", href: "#accueil" },
-    { label: "Cours", href: "#cours" },
-    { label: "Fonctionnalités", href: "#fonctionnalites" },
-    { label: "À propos", href: "#apropos" },
+    { label: "Accueil", href: isHomePage ? "#accueil" : "/" },
+    { label: "Cours", href: "/courses" },
+    { label: "Fonctionnalités", href: isHomePage ? "#fonctionnalites" : "/#fonctionnalites" },
+    { label: "Tarifs", href: isHomePage ? "#tarifs" : "/#tarifs" },
   ];
 
   return (
@@ -33,15 +36,35 @@ const Header = () => {
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center gap-8">
-            {navLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors relative after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-primary after:transition-all hover:after:w-full"
-              >
-                {link.label}
-              </a>
-            ))}
+            {navLinks.map((link) => {
+              const isExternal = link.href.startsWith("#") || link.href.includes("#");
+              const isActive = link.href === location.pathname;
+              
+              if (link.href.startsWith("/") && !link.href.includes("#")) {
+                return (
+                  <Link
+                    key={link.label}
+                    to={link.href}
+                    className={cn(
+                      "text-sm font-medium transition-colors relative after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-primary after:transition-all hover:after:w-full",
+                      isActive ? "text-primary" : "text-muted-foreground hover:text-primary"
+                    )}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              }
+              
+              return (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors relative after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-primary after:transition-all hover:after:w-full"
+                >
+                  {link.label}
+                </a>
+              );
+            })}
           </nav>
 
           {/* CTA Buttons */}
@@ -73,16 +96,34 @@ const Header = () => {
           )}
         >
           <nav className="flex flex-col gap-2">
-            {navLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                className="px-4 py-2 text-sm font-medium text-muted-foreground hover:text-primary hover:bg-accent rounded-lg transition-colors"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                {link.label}
-              </a>
-            ))}
+            {navLinks.map((link) => {
+              if (link.href.startsWith("/") && !link.href.includes("#")) {
+                return (
+                  <Link
+                    key={link.label}
+                    to={link.href}
+                    className={cn(
+                      "px-4 py-2 text-sm font-medium hover:bg-accent rounded-lg transition-colors",
+                      link.href === location.pathname ? "text-primary" : "text-muted-foreground hover:text-primary"
+                    )}
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              }
+              
+              return (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  className="px-4 py-2 text-sm font-medium text-muted-foreground hover:text-primary hover:bg-accent rounded-lg transition-colors"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  {link.label}
+                </a>
+              );
+            })}
             <div className="flex flex-col gap-2 mt-2 px-4">
               <Button variant="outline" size="sm" className="w-full">
                 Connexion
