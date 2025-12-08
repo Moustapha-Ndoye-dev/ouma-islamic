@@ -12,8 +12,8 @@ import {
   Bell,
   MessageSquare,
   Award,
-  ChevronLeft,
-  ChevronRight,
+  Menu,
+  X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { UserAvatar } from "@/shared/components/UserAvatar";
@@ -80,62 +80,41 @@ const getRoleLabel = (role: UserRole) => {
 };
 
 export const DashboardSidebar = ({ role, userName, userEmail, userAvatar }: SidebarProps) => {
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
   const location = useLocation();
   const links = getLinksByRole(role);
 
-  return (
-    <aside
-      className={cn(
-        "h-screen sticky top-0 bg-card border-r border-border flex flex-col transition-all duration-300",
-        isCollapsed ? "w-20" : "w-64"
-      )}
-    >
+  const SidebarContent = () => (
+    <>
       {/* Logo */}
-      <div className="h-16 flex items-center justify-between px-4 border-b border-border">
-        {!isCollapsed && (
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-              <BookOpen className="w-4 h-4 text-primary-foreground" />
-            </div>
-            <span className="font-serif font-bold text-foreground">Al-Quran</span>
-          </div>
-        )}
-        {isCollapsed && (
-          <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center mx-auto">
+      <div className="h-14 flex items-center justify-between px-4 border-b border-border">
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
             <BookOpen className="w-4 h-4 text-primary-foreground" />
           </div>
-        )}
+          <span className="font-serif font-bold text-foreground">Al-Quran</span>
+        </div>
         <Button
           variant="ghost"
           size="icon"
-          className={cn("h-8 w-8", isCollapsed && "mx-auto")}
-          onClick={() => setIsCollapsed(!isCollapsed)}
+          className="h-8 w-8 lg:hidden"
+          onClick={() => setIsMobileOpen(false)}
         >
-          {isCollapsed ? (
-            <ChevronRight className="h-4 w-4" />
-          ) : (
-            <ChevronLeft className="h-4 w-4" />
-          )}
+          <X className="h-4 w-4" />
         </Button>
       </div>
 
       {/* User Info */}
-      <div className={cn("p-4 border-b border-border", isCollapsed && "flex justify-center")}>
-        {isCollapsed ? (
+      <div className="p-4 border-b border-border">
+        <div className="flex items-center gap-3">
           <UserAvatar src={userAvatar} name={userName} size="md" />
-        ) : (
-          <div className="flex items-center gap-3">
-            <UserAvatar src={userAvatar} name={userName} size="lg" />
-            <div className="flex-1 min-w-0">
-              <p className="font-semibold text-sm truncate">{userName}</p>
-              <p className="text-xs text-muted-foreground truncate">{userEmail}</p>
-              <span className="inline-block mt-1 px-2 py-0.5 rounded-full text-xs bg-primary/10 text-primary font-medium">
-                {getRoleLabel(role)}
-              </span>
-            </div>
+          <div className="flex-1 min-w-0">
+            <p className="font-semibold text-sm truncate">{userName}</p>
+            <span className="inline-block px-2 py-0.5 rounded-full text-xs bg-primary/10 text-primary font-medium">
+              {getRoleLabel(role)}
+            </span>
           </div>
-        )}
+        </div>
       </div>
 
       {/* Navigation */}
@@ -146,17 +125,16 @@ export const DashboardSidebar = ({ role, userName, userEmail, userAvatar }: Side
             <NavLink
               key={link.path}
               to={link.path}
+              onClick={() => setIsMobileOpen(false)}
               className={cn(
                 "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all",
                 isActive
                   ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
-                isCollapsed && "justify-center px-2"
+                  : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
               )}
-              title={isCollapsed ? link.label : undefined}
             >
               <link.icon className="w-5 h-5 flex-shrink-0" />
-              {!isCollapsed && <span>{link.label}</span>}
+              <span>{link.label}</span>
             </NavLink>
           );
         })}
@@ -164,16 +142,48 @@ export const DashboardSidebar = ({ role, userName, userEmail, userAvatar }: Side
 
       {/* Logout */}
       <div className="p-3 border-t border-border">
-        <button
-          className={cn(
-            "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium w-full transition-all text-muted-foreground hover:bg-destructive/10 hover:text-destructive",
-            isCollapsed && "justify-center px-2"
-          )}
-        >
+        <button className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium w-full transition-all text-muted-foreground hover:bg-destructive/10 hover:text-destructive">
           <LogOut className="w-5 h-5 flex-shrink-0" />
-          {!isCollapsed && <span>Déconnexion</span>}
+          <span>Déconnexion</span>
         </button>
       </div>
-    </aside>
+    </>
+  );
+
+  return (
+    <>
+      {/* Mobile Menu Button - visible only on mobile */}
+      <Button
+        variant="ghost"
+        size="icon"
+        className="fixed top-3 left-3 z-50 lg:hidden"
+        onClick={() => setIsMobileOpen(true)}
+      >
+        <Menu className="h-5 w-5" />
+      </Button>
+
+      {/* Mobile Overlay */}
+      {isMobileOpen && (
+        <div
+          className="fixed inset-0 bg-background/80 backdrop-blur-sm z-40 lg:hidden"
+          onClick={() => setIsMobileOpen(false)}
+        />
+      )}
+
+      {/* Mobile Sidebar */}
+      <aside
+        className={cn(
+          "fixed inset-y-0 left-0 z-50 w-72 bg-card border-r border-border flex flex-col transition-transform duration-300 lg:hidden",
+          isMobileOpen ? "translate-x-0" : "-translate-x-full"
+        )}
+      >
+        <SidebarContent />
+      </aside>
+
+      {/* Desktop Sidebar */}
+      <aside className="hidden lg:flex h-screen sticky top-0 w-60 bg-card border-r border-border flex-col">
+        <SidebarContent />
+      </aside>
+    </>
   );
 };

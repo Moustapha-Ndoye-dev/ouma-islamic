@@ -21,12 +21,11 @@ const AdminDashboard = () => {
 
       <main className="flex-1 overflow-auto">
         <header className="sticky top-0 z-10 bg-background/80 backdrop-blur-sm border-b border-border">
-          <div className="flex items-center justify-between px-6 lg:px-8 h-16">
-            <div>
-              <h1 className="text-xl font-bold">Administration</h1>
-              <p className="text-sm text-muted-foreground">Vue d'ensemble</p>
+          <div className="flex items-center justify-between px-6 lg:px-8 h-14">
+            <div className="pl-10 lg:pl-0">
+              <h1 className="text-lg font-bold">Administration</h1>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
               <Button variant="outline" size="sm" className="gap-2">
                 <Settings className="w-4 h-4" />
                 <span className="hidden sm:inline">Paramètres</span>
@@ -41,14 +40,14 @@ const AdminDashboard = () => {
           </div>
         </header>
 
-        <div className="p-6 lg:p-8 space-y-8">
-          <div className="flex flex-wrap gap-2 border-b border-border pb-4">
+        <div className="p-4 lg:p-8 space-y-6">
+          <div className="flex flex-wrap items-center gap-x-1 gap-y-2 border-b border-border pb-4">
             <StatCard title="Utilisateurs" value="5,234" icon={Users} iconColor="primary" />
-            <div className="w-px bg-border hidden sm:block" />
+            <div className="w-px h-8 bg-border hidden sm:block" />
             <StatCard title="Professeurs" value={52} icon={GraduationCap} iconColor="gold" />
-            <div className="w-px bg-border hidden sm:block" />
+            <div className="w-px h-8 bg-border hidden sm:block" />
             <StatCard title="Cours" value={48} icon={BookOpen} iconColor="accent" />
-            <div className="w-px bg-border hidden sm:block" />
+            <div className="w-px h-8 bg-border hidden sm:block" />
             <StatCard title="Revenus" value="€24,580" icon={DollarSign} iconColor="primary" />
           </div>
 
