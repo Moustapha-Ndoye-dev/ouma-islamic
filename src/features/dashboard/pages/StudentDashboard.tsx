@@ -15,10 +15,9 @@ const StudentDashboard = () => {
 
       <main className="flex-1 overflow-auto">
         <header className="sticky top-0 z-10 bg-background/80 backdrop-blur-sm border-b border-border">
-          <div className="flex items-center justify-between px-6 lg:px-8 h-16">
-            <div>
-              <h1 className="text-xl font-bold">Tableau de bord</h1>
-              <p className="text-sm text-muted-foreground">Bienvenue, Fatima 👋</p>
+          <div className="flex items-center justify-between px-6 lg:px-8 h-14">
+            <div className="pl-10 lg:pl-0">
+              <h1 className="text-lg font-bold">Tableau de bord</h1>
             </div>
             <Button variant="ghost" size="icon" className="relative">
               <Bell className="w-5 h-5" />
@@ -29,14 +28,14 @@ const StudentDashboard = () => {
           </div>
         </header>
 
-        <div className="p-6 lg:p-8 space-y-8">
-          <div className="flex flex-wrap gap-2 border-b border-border pb-4">
+        <div className="p-4 lg:p-8 space-y-6">
+          <div className="flex flex-wrap items-center gap-x-1 gap-y-2 border-b border-border pb-4">
             <StatCard title="Cours" value={3} icon={BookOpen} iconColor="primary" />
-            <div className="w-px bg-border hidden sm:block" />
+            <div className="w-px h-8 bg-border hidden sm:block" />
             <StatCard title="Heures" value="24h" icon={Clock} iconColor="gold" />
-            <div className="w-px bg-border hidden sm:block" />
+            <div className="w-px h-8 bg-border hidden sm:block" />
             <StatCard title="Badges" value={7} icon={Award} iconColor="accent" />
-            <div className="w-px bg-border hidden sm:block" />
+            <div className="w-px h-8 bg-border hidden sm:block" />
             <StatCard title="Progression" value="68%" icon={TrendingUp} iconColor="primary" />
           </div>
 
