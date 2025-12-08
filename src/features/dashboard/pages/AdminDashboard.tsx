@@ -88,9 +88,9 @@ const AdminDashboard = () => {
           </div>
 
           {/* Main Content Grid */}
-          <div className="grid lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
             {/* Charts & Stats - Takes 2 columns */}
-            <div className="lg:col-span-2 space-y-6">
+            <div className="md:col-span-2 lg:col-span-2 space-y-4 md:space-y-6">
               {/* Platform Performance */}
               <div className="neu-card p-5">
                 <div className="flex items-center justify-between mb-6">
@@ -105,7 +105,7 @@ const AdminDashboard = () => {
                   </select>
                 </div>
 
-                <div className="grid sm:grid-cols-4 gap-4">
+                <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
                   {platformStats.map((stat) => (
                     <div key={stat.label} className="p-4 rounded-xl bg-background/50 border border-border/50">
                       <p className="text-sm text-muted-foreground mb-1">{stat.label}</p>
@@ -132,7 +132,7 @@ const AdminDashboard = () => {
               </div>
 
               {/* Quick Actions */}
-              <div className="grid sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4">
                 <button className="neu-card p-4 text-left hover:shadow-lg transition-shadow group">
                   <Users className="w-8 h-8 text-primary mb-2 group-hover:scale-110 transition-transform" />
                   <p className="font-semibold">Gérer utilisateurs</p>
@@ -152,7 +152,7 @@ const AdminDashboard = () => {
             </div>
 
             {/* Sidebar Content */}
-            <div className="space-y-6">
+            <div className="md:col-span-2 lg:col-span-1 space-y-4 md:space-y-6">
               {/* Recent Users */}
               <div className="neu-card p-5">
                 <div className="flex items-center justify-between mb-4">
