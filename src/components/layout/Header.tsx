@@ -35,7 +35,7 @@ const Header = () => {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-8">
+          <nav className="hidden lg:flex items-center gap-8">
             {navLinks.map((link) => {
               const isExternal = link.href.startsWith("#") || link.href.includes("#");
               const isActive = link.href === location.pathname;
@@ -68,7 +68,7 @@ const Header = () => {
           </nav>
 
           {/* CTA Buttons */}
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-3">
             <ThemeToggle />
             <Link to="/auth">
               <Button variant="ghost" size="sm">
@@ -82,8 +82,8 @@ const Header = () => {
             </Link>
           </div>
 
-          {/* Mobile Theme Toggle & Menu */}
-          <div className="flex items-center gap-2 md:hidden">
+          {/* Mobile & Tablet Theme Toggle & Menu */}
+          <div className="flex items-center gap-2 lg:hidden">
             <ThemeToggle />
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
@@ -95,10 +95,10 @@ const Header = () => {
           </div>
         </div>
 
-        {/* Mobile Navigation */}
+        {/* Mobile & Tablet Navigation */}
         <div
           className={cn(
-            "md:hidden overflow-hidden transition-all duration-300 ease-out",
+            "lg:hidden overflow-hidden transition-all duration-300 ease-out",
             isMenuOpen ? "max-h-80 pb-4" : "max-h-0"
           )}
         >
