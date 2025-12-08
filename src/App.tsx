@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
+import Auth from "./pages/Auth";
 import StudentDashboard from "./features/dashboard/pages/StudentDashboard";
 import TeacherDashboard from "./features/dashboard/pages/TeacherDashboard";
 import AdminDashboard from "./features/dashboard/pages/AdminDashboard";
@@ -21,6 +22,7 @@ const App = () => (
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Index />} />
+          <Route path="/auth" element={<Auth />} />
           <Route path="/courses" element={<CoursesPage />} />
           <Route path="/course/:id" element={<CourseDetail />} />
           <Route path="/dashboard/student" element={<StudentDashboard />} />
