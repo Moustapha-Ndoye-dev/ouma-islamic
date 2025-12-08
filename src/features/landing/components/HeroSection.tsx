@@ -20,7 +20,7 @@ const HeroSection = () => {
       <div className="hidden sm:block absolute top-1/4 left-1/4 w-64 md:w-96 h-64 md:h-96 bg-primary/10 rounded-full blur-3xl animate-float" />
       <div className="hidden sm:block absolute bottom-1/4 right-1/4 w-48 md:w-80 h-48 md:h-80 bg-gold/10 rounded-full blur-3xl animate-float" style={{ animationDelay: '3s' }} />
       
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 md:py-24 relative z-10">
+      <div className="container mx-auto px-6 sm:px-8 lg:px-12 py-8 sm:py-12 md:py-24 relative z-10">
         <div 
           ref={heroRef}
           className={cn(

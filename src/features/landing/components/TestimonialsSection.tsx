@@ -59,7 +59,7 @@ const TestimonialsSection = () => {
 
   return (
     <section className="py-12 sm:py-20 lg:py-28 bg-background relative overflow-hidden">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="container mx-auto px-6 sm:px-8 lg:px-12">
         {/* Section Header */}
         <div 
           ref={ref}
