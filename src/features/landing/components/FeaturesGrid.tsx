@@ -80,7 +80,7 @@ const FeaturesGrid = () => {
       {/* Background Pattern */}
       <div className="absolute inset-0 islamic-pattern opacity-30" />
       
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="container mx-auto px-6 sm:px-8 lg:px-12 relative z-10">
         {/* Section Header */}
         <div 
           ref={ref}
