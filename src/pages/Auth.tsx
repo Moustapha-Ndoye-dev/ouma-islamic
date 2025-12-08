@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Eye, EyeOff, Mail, Lock, User, ArrowRight, BookOpen } from "lucide-react";
+import { Eye, EyeOff, Mail, Lock, User, ArrowRight, BookOpen, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -121,6 +121,15 @@ const Auth = () => {
         <div className="absolute bottom-1/4 right-1/4 w-48 h-48 bg-gold/20 rounded-full blur-3xl animate-float" style={{ animationDelay: '2s' }} />
         
         <div className="relative z-10 flex flex-col justify-center p-12 lg:p-16">
+          {/* Back to home button */}
+          <a 
+            href="/" 
+            className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-8 w-fit"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Retour à l'accueil
+          </a>
+
           {/* Logo */}
           <a href="/" className="flex items-center gap-3 mb-12">
             <div className="w-12 h-12 rounded-lg bg-primary flex items-center justify-center shadow-lg">
