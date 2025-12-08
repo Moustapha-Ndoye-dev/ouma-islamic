@@ -10,17 +10,17 @@ const HeroSection = () => {
   return (
     <section 
       id="accueil" 
-      className="relative min-h-screen pt-20 overflow-hidden"
+      className="relative min-h-screen pt-16 md:pt-20 overflow-hidden"
     >
       {/* Animated Background */}
       <div className="absolute inset-0 hero-gradient" />
       <div className="absolute inset-0 islamic-pattern" />
       
-      {/* Floating Orbs */}
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl animate-float" />
-      <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-gold/10 rounded-full blur-3xl animate-float" style={{ animationDelay: '3s' }} />
+      {/* Floating Orbs - Hidden on mobile for performance */}
+      <div className="hidden sm:block absolute top-1/4 left-1/4 w-64 md:w-96 h-64 md:h-96 bg-primary/10 rounded-full blur-3xl animate-float" />
+      <div className="hidden sm:block absolute bottom-1/4 right-1/4 w-48 md:w-80 h-48 md:h-80 bg-gold/10 rounded-full blur-3xl animate-float" style={{ animationDelay: '3s' }} />
       
-      <div className="container mx-auto px-6 lg:px-8 py-16 md:py-24 relative z-10">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 md:py-24 relative z-10">
         <div 
           ref={heroRef}
           className={cn(
@@ -29,16 +29,16 @@ const HeroSection = () => {
           )}
         >
           {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-card/80 backdrop-blur-sm border border-border/50 text-sm font-medium mb-8 shadow-lg">
-            <Sparkles className="w-4 h-4 text-gold" />
+          <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-full bg-card/80 backdrop-blur-sm border border-border/50 text-xs sm:text-sm font-medium mb-6 sm:mb-8 shadow-lg">
+            <Sparkles className="w-3 h-3 sm:w-4 sm:h-4 text-gold" />
             <span className="text-muted-foreground">Plateforme #1 d'apprentissage coranique</span>
-            <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-semibold">
+            <span className="hidden sm:inline px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-semibold">
               Nouveau
             </span>
           </div>
 
           {/* Main Headline */}
-          <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold leading-tight mb-6">
+          <h1 className="text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-bold leading-tight mb-4 sm:mb-6">
             Apprenez le{" "}
             <span className="relative inline-block">
               <span className="gradient-text">Saint Coran</span>
@@ -51,29 +51,29 @@ const HeroSection = () => {
           </h1>
 
           {/* Subheadline */}
-          <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed">
+          <p className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-6 sm:mb-10 leading-relaxed px-2">
             Rejoignez plus de <span className="font-semibold text-foreground">5 000 étudiants</span> qui apprennent 
             avec notre méthode interactive, des cours structurés et un suivi personnalisé.
           </p>
 
           {/* CTA Buttons */}
-          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
-            <Button size="lg" className="neu-button text-base px-8 py-6 group">
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center mb-8 sm:mb-16 px-4 sm:px-0">
+            <Button size="lg" className="neu-button text-sm sm:text-base px-6 sm:px-8 py-5 sm:py-6 group">
               Commencer gratuitement
-              <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
+              <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 ml-2 group-hover:translate-x-1 transition-transform" />
             </Button>
             <Button 
               size="lg" 
               variant="outline" 
-              className="text-base px-8 py-6 bg-card/50 backdrop-blur-sm border-border/50 hover:bg-card group"
+              className="text-sm sm:text-base px-6 sm:px-8 py-5 sm:py-6 bg-card/50 backdrop-blur-sm border-border/50 hover:bg-card group"
             >
-              <Play className="w-5 h-5 mr-2 group-hover:scale-110 transition-transform" />
-              Voir la démonstration
+              <Play className="w-4 h-4 sm:w-5 sm:h-5 mr-2 group-hover:scale-110 transition-transform" />
+              Voir la démo
             </Button>
           </div>
 
           {/* Stats */}
-          <div className="flex flex-wrap justify-center gap-8 md:gap-16">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap justify-center gap-4 sm:gap-8 md:gap-16">
             <StatItem value={5000} suffix="+" label="Étudiants actifs" />
             <StatItem value={120} suffix="+" label="Leçons disponibles" />
             <StatItem value={98} suffix="%" label="Taux de satisfaction" />
@@ -82,33 +82,33 @@ const HeroSection = () => {
         </div>
 
         {/* Hero Visual Card */}
-        <div className="mt-16 max-w-4xl mx-auto">
-          <div className="neu-card p-2 md:p-3">
+        <div className="mt-8 sm:mt-16 max-w-4xl mx-auto">
+          <div className="neu-card p-1.5 sm:p-2 md:p-3">
             <div className="bg-card rounded-lg overflow-hidden border border-border/50">
               {/* Mock Dashboard Preview */}
-              <div className="p-6 md:p-8">
+              <div className="p-4 sm:p-6 md:p-8">
                 {/* Header */}
-                <div className="flex items-center justify-between mb-6">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
-                      <span className="font-arabic text-primary text-lg">ق</span>
+                <div className="flex items-center justify-between mb-4 sm:mb-6">
+                  <div className="flex items-center gap-2 sm:gap-3">
+                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-primary/20 flex items-center justify-center">
+                      <span className="font-arabic text-primary text-base sm:text-lg">ق</span>
                     </div>
                     <div>
-                      <p className="font-semibold">Sourate Al-Fatiha</p>
-                      <p className="text-sm text-muted-foreground">Leçon 1 sur 7</p>
+                      <p className="font-semibold text-sm sm:text-base">Sourate Al-Fatiha</p>
+                      <p className="text-xs sm:text-sm text-muted-foreground">Leçon 1 sur 7</p>
                     </div>
                   </div>
-                  <div className="px-3 py-1 rounded-full bg-accent text-accent-foreground text-sm font-medium">
+                  <div className="px-2 sm:px-3 py-1 rounded-full bg-accent text-accent-foreground text-xs sm:text-sm font-medium">
                     En cours
                   </div>
                 </div>
 
                 {/* Arabic Text */}
-                <div className="text-center py-8 px-4 rounded-xl neu-inset mb-6">
-                  <p className="font-arabic text-3xl md:text-4xl text-primary leading-loose" dir="rtl">
+                <div className="text-center py-4 sm:py-8 px-2 sm:px-4 rounded-xl neu-inset mb-4 sm:mb-6">
+                  <p className="font-arabic text-xl sm:text-3xl md:text-4xl text-primary leading-loose" dir="rtl">
                     بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
                   </p>
-                  <p className="text-muted-foreground mt-4 italic">
+                  <p className="text-muted-foreground mt-2 sm:mt-4 italic text-xs sm:text-base">
                     "Au nom d'Allah, le Tout Miséricordieux, le Très Miséricordieux"
                   </p>
                 </div>
@@ -148,10 +148,10 @@ const HeroSection = () => {
 function StatItem({ value, suffix, label }: { value: number; suffix: string; label: string }) {
   return (
     <div className="text-center">
-      <div className="text-3xl md:text-4xl font-bold text-foreground">
+      <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground">
         <AnimatedCounter value={value} suffix={suffix} />
       </div>
-      <div className="text-sm text-muted-foreground mt-1">{label}</div>
+      <div className="text-xs sm:text-sm text-muted-foreground mt-1">{label}</div>
     </div>
   );
 }

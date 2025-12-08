@@ -73,135 +73,133 @@ const CoursesShowcase = () => {
   const { ref, isVisible } = useScrollAnimation<HTMLDivElement>();
 
   return (
-    <section id="cours" className="py-20 lg:py-28 hero-gradient relative overflow-hidden">
+    <section id="cours" className="py-12 sm:py-20 lg:py-28 hero-gradient relative overflow-hidden">
       <div className="absolute inset-0 islamic-pattern opacity-20" />
       
-      <div className="container mx-auto px-6 lg:px-8 relative z-10">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <div 
           ref={ref}
           className={cn(
-            "text-center max-w-3xl mx-auto mb-12 lg:mb-16 transition-all duration-700",
+            "text-center max-w-3xl mx-auto mb-8 sm:mb-12 lg:mb-16 transition-all duration-700",
             isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
           )}
         >
-          <Badge variant="outline" className="mb-4 px-4 py-1.5 text-sm bg-card">
+          <Badge variant="outline" className="mb-3 sm:mb-4 px-3 sm:px-4 py-1 sm:py-1.5 text-xs sm:text-sm bg-card">
             Nos Cours
           </Badge>
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-4 sm:mb-6">
             Des parcours <span className="gradient-text">structurés</span> pour tous
           </h2>
-          <p className="text-lg text-muted-foreground">
+          <p className="text-base sm:text-lg text-muted-foreground px-2">
             Choisissez parmi notre sélection de cours créés par des professeurs certifiés.
           </p>
         </div>
 
         {/* Featured Course */}
         <div className={cn(
-          "mb-12 transition-all duration-700 delay-200",
+          "mb-8 sm:mb-12 transition-all duration-700 delay-200",
           isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
         )}>
-          <GlassCard className="p-8 md:p-10">
-            <div className="grid lg:grid-cols-2 gap-8 items-center">
+          <GlassCard className="p-4 sm:p-6 md:p-10">
+            <div className="grid lg:grid-cols-2 gap-6 sm:gap-8 items-center">
               <div>
-                <Badge className="mb-4 bg-gold/20 text-gold-foreground border-gold/30">
+                <Badge className="mb-3 sm:mb-4 bg-gold/20 text-gold-foreground border-gold/30 text-xs sm:text-sm">
                   ⭐ Cours le plus populaire
                 </Badge>
-                <h3 className="text-2xl md:text-3xl font-bold mb-4">
+                <h3 className="text-xl sm:text-2xl md:text-3xl font-bold mb-3 sm:mb-4">
                   {courses[0].title}
                 </h3>
-                <p className="text-muted-foreground mb-6 leading-relaxed">
+                <p className="text-sm sm:text-base text-muted-foreground mb-4 sm:mb-6 leading-relaxed">
                   {courses[0].description} Ce cours complet vous guidera pas à pas dans l'apprentissage 
                   de la lecture arabe, avec des exercices pratiques et des récitations audio.
                 </p>
                 
-                <div className="flex flex-wrap gap-4 mb-6">
-                  <div className="flex items-center gap-2 text-sm">
-                    <BookOpen className="w-4 h-4 text-primary" />
+                <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-3 sm:gap-4 mb-4 sm:mb-6">
+                  <div className="flex items-center gap-2 text-xs sm:text-sm">
+                    <BookOpen className="w-3 h-3 sm:w-4 sm:h-4 text-primary" />
                     <span>{courses[0].lessons} leçons</span>
                   </div>
-                  <div className="flex items-center gap-2 text-sm">
-                    <Clock className="w-4 h-4 text-primary" />
+                  <div className="flex items-center gap-2 text-xs sm:text-sm">
+                    <Clock className="w-3 h-3 sm:w-4 sm:h-4 text-primary" />
                     <span>{courses[0].duration}</span>
                   </div>
-                  <div className="flex items-center gap-2 text-sm">
-                    <Users className="w-4 h-4 text-primary" />
+                  <div className="flex items-center gap-2 text-xs sm:text-sm">
+                    <Users className="w-3 h-3 sm:w-4 sm:h-4 text-primary" />
                     <span>{courses[0].students.toLocaleString()} étudiants</span>
                   </div>
-                  <div className="flex items-center gap-2 text-sm">
-                    <Star className="w-4 h-4 fill-gold text-gold" />
+                  <div className="flex items-center gap-2 text-xs sm:text-sm">
+                    <Star className="w-3 h-3 sm:w-4 sm:h-4 fill-gold text-gold" />
                     <span className="font-semibold">{courses[0].rating}</span>
                   </div>
                 </div>
 
-                <div className="flex gap-4">
-                  <Link to="/course/1">
-                    <Button className="neu-button">
+                <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
+                  <Link to="/course/1" className="w-full sm:w-auto">
+                    <Button className="neu-button w-full sm:w-auto text-sm sm:text-base">
                       Commencer le cours
                       <ArrowRight className="w-4 h-4 ml-2" />
                     </Button>
                   </Link>
-                  <Button variant="outline" className="group">
+                  <Button variant="outline" className="group w-full sm:w-auto text-sm sm:text-base">
                     <Play className="w-4 h-4 mr-2 group-hover:scale-110 transition-transform" />
                     Aperçu
                   </Button>
                 </div>
               </div>
 
-              <div className="relative">
-                <div className="aspect-video rounded-xl neu-inset p-8 flex items-center justify-center">
+              <div className="relative order-first lg:order-last">
+                <div className="aspect-video rounded-xl neu-inset p-4 sm:p-8 flex items-center justify-center">
                   <div className="text-center">
-                    <span className="text-6xl mb-4 block">{courses[0].image}</span>
-                    <p className="font-arabic text-2xl text-primary" dir="rtl">
+                    <span className="text-4xl sm:text-6xl mb-4 block">{courses[0].image}</span>
+                    <p className="font-arabic text-xl sm:text-2xl text-primary" dir="rtl">
                       الفاتحة
                     </p>
                   </div>
                 </div>
-                {/* Decorative elements */}
-                <div className="absolute -top-4 -right-4 w-20 h-20 rounded-full bg-primary/10 animate-float" />
-                <div className="absolute -bottom-4 -left-4 w-16 h-16 rounded-full bg-gold/10 animate-float" style={{ animationDelay: '2s' }} />
+                {/* Decorative elements - Hidden on mobile */}
+                <div className="hidden sm:block absolute -top-4 -right-4 w-20 h-20 rounded-full bg-primary/10 animate-float" />
+                <div className="hidden sm:block absolute -bottom-4 -left-4 w-16 h-16 rounded-full bg-gold/10 animate-float" style={{ animationDelay: '2s' }} />
               </div>
             </div>
           </GlassCard>
         </div>
 
         {/* Other Courses */}
-        <div className="grid md:grid-cols-2 gap-6">
+        <div className="grid sm:grid-cols-2 gap-4 sm:gap-6">
           {courses.slice(1).map((course, index) => (
             <Link to={`/course/${course.id}`} key={course.id}>
               <GlassCard 
                 className={cn(
-                  "p-6 transition-all duration-700 hover:scale-[1.02]",
+                  "p-4 sm:p-6 transition-all duration-700 hover:scale-[1.02]",
                   isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
                 )}
                 style={{ transitionDelay: `${(index + 3) * 100}ms` } as React.CSSProperties}
               >
-                <div className="flex items-start gap-4">
-                  <div className="w-16 h-16 rounded-xl neu-inset flex items-center justify-center text-3xl flex-shrink-0">
+                <div className="flex items-start gap-3 sm:gap-4">
+                  <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-xl neu-inset flex items-center justify-center text-2xl sm:text-3xl flex-shrink-0">
                     {course.image}
                   </div>
-                  <div className="flex-1">
-                    <div className="flex items-start justify-between mb-2">
-                      <Badge className={getLevelStyles(course.level)}>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-start justify-between mb-2 gap-2">
+                      <Badge className={cn(getLevelStyles(course.level), "text-xs")}>
                         {course.level}
                       </Badge>
-                      <div className="flex items-center gap-1">
-                        <Star className="w-4 h-4 fill-gold text-gold" />
-                        <span className="font-semibold text-sm">{course.rating}</span>
+                      <div className="flex items-center gap-1 flex-shrink-0">
+                        <Star className="w-3 h-3 sm:w-4 sm:h-4 fill-gold text-gold" />
+                        <span className="font-semibold text-xs sm:text-sm">{course.rating}</span>
                       </div>
                     </div>
-                    <h3 className="font-bold mb-2 group-hover:text-primary transition-colors">
+                    <h3 className="font-bold mb-1 sm:mb-2 group-hover:text-primary transition-colors text-sm sm:text-base">
                       {course.title}
                     </h3>
-                    <p className="text-sm text-muted-foreground mb-4">
+                    <p className="text-xs sm:text-sm text-muted-foreground mb-2 sm:mb-4 line-clamp-2">
                       {course.description}
                     </p>
-                    <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                    <div className="flex items-center gap-2 sm:gap-4 text-xs text-muted-foreground flex-wrap">
                       <span>{course.lessons} leçons</span>
-                      <span>•</span>
+                      <span className="hidden sm:inline">•</span>
                       <span>{course.duration}</span>
-                      <span>•</span>
-                      <span>{course.students} étudiants</span>
                     </div>
                   </div>
                 </div>
@@ -211,8 +209,8 @@ const CoursesShowcase = () => {
         </div>
 
         {/* CTA */}
-        <div className="text-center mt-12">
-          <Button size="lg" variant="outline" className="group bg-card/50 backdrop-blur-sm">
+        <div className="text-center mt-8 sm:mt-12">
+          <Button size="lg" variant="outline" className="group bg-card/50 backdrop-blur-sm text-sm sm:text-base">
             Voir tous les cours
             <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
           </Button>
