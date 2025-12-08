@@ -95,22 +95,37 @@ const Header = () => {
           </div>
         </div>
 
-        {/* Mobile & Tablet Navigation */}
-        {isMenuOpen && (
-          <div className="lg:hidden absolute left-0 right-0 top-full bg-card/95 backdrop-blur-lg border-b border-border shadow-lg animate-in slide-in-from-top-2 fade-in duration-200">
-            <nav className="container mx-auto px-6 sm:px-8 py-4 flex flex-col gap-1">
-              {navLinks.map((link, index) => {
-                const style = { animationDelay: `${index * 50}ms` };
+        {/* Mobile & Tablet Navigation - Slide from right */}
+        <div
+          className={cn(
+            "lg:hidden fixed inset-y-0 right-0 w-72 bg-card border-l border-border shadow-2xl z-50 transform transition-transform duration-300 ease-out",
+            isMenuOpen ? "translate-x-0" : "translate-x-full"
+          )}
+        >
+          <div className="flex flex-col h-full">
+            {/* Close button */}
+            <div className="flex justify-end p-4 border-b border-border">
+              <button
+                onClick={() => setIsMenuOpen(false)}
+                className="p-2 text-foreground hover:bg-accent rounded-lg transition-colors"
+                aria-label="Fermer le menu"
+              >
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+
+            {/* Navigation links */}
+            <nav className="flex-1 px-4 py-6 flex flex-col gap-2">
+              {navLinks.map((link) => {
                 if (link.href.startsWith("/") && !link.href.includes("#")) {
                   return (
                     <Link
                       key={link.label}
                       to={link.href}
                       className={cn(
-                        "px-4 py-3 text-sm font-medium hover:bg-accent rounded-lg transition-colors animate-in fade-in slide-in-from-left-2",
+                        "px-4 py-3 text-sm font-medium hover:bg-accent rounded-lg transition-colors",
                         link.href === location.pathname ? "text-primary bg-accent/50" : "text-muted-foreground hover:text-primary"
                       )}
-                      style={style}
                       onClick={() => setIsMenuOpen(false)}
                     >
                       {link.label}
@@ -122,28 +137,37 @@ const Header = () => {
                   <a
                     key={link.label}
                     href={link.href}
-                    className="px-4 py-3 text-sm font-medium text-muted-foreground hover:text-primary hover:bg-accent rounded-lg transition-colors animate-in fade-in slide-in-from-left-2"
-                    style={style}
+                    className="px-4 py-3 text-sm font-medium text-muted-foreground hover:text-primary hover:bg-accent rounded-lg transition-colors"
                     onClick={() => setIsMenuOpen(false)}
                   >
                     {link.label}
                   </a>
                 );
               })}
-              <div className="flex flex-col gap-2 mt-3 pt-3 border-t border-border animate-in fade-in slide-in-from-bottom-2" style={{ animationDelay: '200ms' }}>
-                <Link to="/auth" onClick={() => setIsMenuOpen(false)}>
-                  <Button variant="outline" size="sm" className="w-full">
-                    Connexion
-                  </Button>
-                </Link>
-                <Link to="/auth" onClick={() => setIsMenuOpen(false)}>
-                  <Button size="sm" className="w-full neu-button">
-                    S'inscrire
-                  </Button>
-                </Link>
-              </div>
             </nav>
+
+            {/* CTA Buttons */}
+            <div className="p-4 border-t border-border flex flex-col gap-2">
+              <Link to="/auth" onClick={() => setIsMenuOpen(false)}>
+                <Button variant="outline" size="sm" className="w-full">
+                  Connexion
+                </Button>
+              </Link>
+              <Link to="/auth" onClick={() => setIsMenuOpen(false)}>
+                <Button size="sm" className="w-full neu-button">
+                  S'inscrire
+                </Button>
+              </Link>
+            </div>
           </div>
+        </div>
+
+        {/* Overlay */}
+        {isMenuOpen && (
+          <div 
+            className="lg:hidden fixed inset-0 bg-background/80 backdrop-blur-sm z-40"
+            onClick={() => setIsMenuOpen(false)}
+          />
         )}
       </div>
     </header>
