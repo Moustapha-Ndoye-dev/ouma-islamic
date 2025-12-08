@@ -172,16 +172,25 @@ const Auth = () => {
       {/* Right Panel - Form */}
       <div className="flex-1 flex items-center justify-center p-6 sm:p-8 lg:p-12">
         <div className="w-full max-w-md">
-          {/* Mobile Logo */}
-          <a href="/" className="flex items-center gap-2 mb-8 lg:hidden">
-            <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center">
-              <BookOpen className="w-5 h-5 text-primary-foreground" />
-            </div>
-            <div>
-              <span className="font-serif font-bold text-lg text-foreground">Al-Quran</span>
-              <span className="text-xs text-muted-foreground block -mt-0.5">Academy</span>
-            </div>
-          </a>
+          {/* Mobile Back & Logo */}
+          <div className="lg:hidden mb-8">
+            <a 
+              href="/" 
+              className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-4"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Retour à l'accueil
+            </a>
+            <a href="/" className="flex items-center gap-2">
+              <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center">
+                <BookOpen className="w-5 h-5 text-primary-foreground" />
+              </div>
+              <div>
+                <span className="font-serif font-bold text-lg text-foreground">Al-Quran</span>
+                <span className="text-xs text-muted-foreground block -mt-0.5">Academy</span>
+              </div>
+            </a>
+          </div>
 
           {/* Toggle */}
           <div className="flex p-1 bg-muted rounded-lg mb-8">
