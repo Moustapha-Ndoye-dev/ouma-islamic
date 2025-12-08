@@ -94,8 +94,8 @@ const HeroSection = () => {
                       <span className="font-arabic text-primary text-lg">ق</span>
                     </div>
                     <div>
-                      <p className="font-semibold">Sourate Al-Baqara</p>
-                      <p className="text-sm text-muted-foreground">Leçon 12 sur 24</p>
+                      <p className="font-semibold">Sourate Al-Fatiha</p>
+                      <p className="text-sm text-muted-foreground">Leçon 1 sur 7</p>
                     </div>
                   </div>
                   <div className="px-3 py-1 rounded-full bg-accent text-accent-foreground text-sm font-medium">
@@ -117,12 +117,12 @@ const HeroSection = () => {
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">Progression du cours</span>
-                    <span className="font-semibold text-primary">50%</span>
+                    <span className="font-semibold text-primary">14%</span>
                   </div>
                   <div className="h-3 rounded-full neu-inset overflow-hidden">
                     <div 
                       className="h-full rounded-full transition-all duration-1000"
-                      style={{ width: '50%', background: 'var(--gradient-primary)' }}
+                      style={{ width: '14%', background: 'var(--gradient-primary)' }}
                     />
                   </div>
                 </div>
