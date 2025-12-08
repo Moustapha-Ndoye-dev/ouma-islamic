@@ -107,9 +107,9 @@ const TeacherDashboard = () => {
           </div>
 
           {/* Main Content Grid */}
-          <div className="grid lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
             {/* Students List - Takes 2 columns */}
-            <div className="lg:col-span-2 space-y-4">
+            <div className="md:col-span-2 lg:col-span-2 space-y-4">
               <div className="flex items-center justify-between">
                 <h2 className="font-semibold text-lg">Mes étudiants</h2>
                 <Button variant="ghost" size="sm" className="text-primary">
@@ -160,7 +160,7 @@ const TeacherDashboard = () => {
               </div>
 
               {/* Quick Stats */}
-              <div className="grid sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4">
                 <div className="neu-card p-4 text-center">
                   <p className="text-2xl font-bold text-primary">95%</p>
                   <p className="text-sm text-muted-foreground">Taux de complétion</p>
@@ -177,7 +177,7 @@ const TeacherDashboard = () => {
             </div>
 
             {/* Sidebar Content */}
-            <div className="space-y-6">
+            <div className="md:col-span-2 lg:col-span-1 space-y-4 md:space-y-6">
               <UpcomingSchedule items={mockSchedule} />
               
               {/* Pending Reviews */}
