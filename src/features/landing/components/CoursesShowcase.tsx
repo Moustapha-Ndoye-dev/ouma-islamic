@@ -210,10 +210,12 @@ const CoursesShowcase = () => {
 
         {/* CTA */}
         <div className="text-center mt-8 sm:mt-12">
-          <Button size="lg" variant="outline" className="group bg-card/50 backdrop-blur-sm text-sm sm:text-base">
-            Voir tous les cours
-            <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
-          </Button>
+          <Link to="/courses">
+            <Button size="lg" variant="outline" className="group bg-card/50 backdrop-blur-sm text-sm sm:text-base">
+              Voir tous les cours
+              <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
+            </Button>
+          </Link>
         </div>
       </div>
     </section>
