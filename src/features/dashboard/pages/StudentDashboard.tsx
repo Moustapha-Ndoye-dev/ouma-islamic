@@ -29,17 +29,20 @@ const StudentDashboard = () => {
           </div>
         </header>
 
-        <div className="p-6 lg:p-8 space-y-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="p-6 lg:p-8 space-y-8">
+          <div className="flex flex-wrap gap-2 border-b border-border pb-4">
             <StatCard title="Cours" value={3} icon={BookOpen} iconColor="primary" />
+            <div className="w-px bg-border hidden sm:block" />
             <StatCard title="Heures" value="24h" icon={Clock} iconColor="gold" />
+            <div className="w-px bg-border hidden sm:block" />
             <StatCard title="Badges" value={7} icon={Award} iconColor="accent" />
+            <div className="w-px bg-border hidden sm:block" />
             <StatCard title="Progression" value="68%" icon={TrendingUp} iconColor="primary" />
           </div>
 
-          <div>
+          <section>
             <h2 className="font-semibold text-lg mb-4">Mes cours</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
               <CourseProgressCard
                 title="Initiation à la lecture du Coran"
                 progress={75}
@@ -62,7 +65,7 @@ const StudentDashboard = () => {
                 nextLesson="Al-Madd Al-Asli"
               />
             </div>
-          </div>
+          </section>
         </div>
       </main>
     </div>

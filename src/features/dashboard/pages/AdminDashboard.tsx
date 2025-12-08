@@ -41,34 +41,37 @@ const AdminDashboard = () => {
           </div>
         </header>
 
-        <div className="p-6 lg:p-8 space-y-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <StatCard title="Utilisateurs" value="5,234" change="+324" changeType="positive" icon={Users} iconColor="primary" />
-            <StatCard title="Professeurs" value={52} change="+3" changeType="positive" icon={GraduationCap} iconColor="gold" />
-            <StatCard title="Cours" value={48} changeType="neutral" icon={BookOpen} iconColor="accent" />
-            <StatCard title="Revenus" value="€24,580" change="+18%" changeType="positive" icon={DollarSign} iconColor="primary" />
+        <div className="p-6 lg:p-8 space-y-8">
+          <div className="flex flex-wrap gap-2 border-b border-border pb-4">
+            <StatCard title="Utilisateurs" value="5,234" icon={Users} iconColor="primary" />
+            <div className="w-px bg-border hidden sm:block" />
+            <StatCard title="Professeurs" value={52} icon={GraduationCap} iconColor="gold" />
+            <div className="w-px bg-border hidden sm:block" />
+            <StatCard title="Cours" value={48} icon={BookOpen} iconColor="accent" />
+            <div className="w-px bg-border hidden sm:block" />
+            <StatCard title="Revenus" value="€24,580" icon={DollarSign} iconColor="primary" />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <div className="neu-card p-5 md:col-span-2">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <section className="lg:col-span-2">
               <h2 className="font-semibold mb-4">Actions rapides</h2>
-              <div className="grid grid-cols-3 gap-3">
-                <button className="neu-card p-4 text-center hover:shadow-lg transition-shadow">
-                  <Users className="w-6 h-6 text-primary mx-auto mb-2" />
-                  <p className="text-sm font-medium">Utilisateurs</p>
+              <div className="flex flex-wrap gap-3">
+                <button className="flex items-center gap-2 px-4 py-3 rounded-lg border border-border hover:bg-muted/50 transition-colors">
+                  <Users className="w-5 h-5 text-primary" />
+                  <span className="text-sm font-medium">Utilisateurs</span>
                 </button>
-                <button className="neu-card p-4 text-center hover:shadow-lg transition-shadow">
-                  <BookOpen className="w-6 h-6 text-gold mx-auto mb-2" />
-                  <p className="text-sm font-medium">Cours</p>
+                <button className="flex items-center gap-2 px-4 py-3 rounded-lg border border-border hover:bg-muted/50 transition-colors">
+                  <BookOpen className="w-5 h-5 text-gold" />
+                  <span className="text-sm font-medium">Cours</span>
                 </button>
-                <button className="neu-card p-4 text-center hover:shadow-lg transition-shadow">
-                  <GraduationCap className="w-6 h-6 text-primary mx-auto mb-2" />
-                  <p className="text-sm font-medium">Professeurs</p>
+                <button className="flex items-center gap-2 px-4 py-3 rounded-lg border border-border hover:bg-muted/50 transition-colors">
+                  <GraduationCap className="w-5 h-5 text-primary" />
+                  <span className="text-sm font-medium">Professeurs</span>
                 </button>
               </div>
-            </div>
+            </section>
 
-            <div className="neu-card p-5">
+            <section>
               <h3 className="font-semibold mb-4">Nouveaux inscrits</h3>
               <div className="space-y-3">
                 {recentUsers.map((user) => (
@@ -84,7 +87,7 @@ const AdminDashboard = () => {
                   </div>
                 ))}
               </div>
-            </div>
+            </section>
           </div>
         </div>
       </main>

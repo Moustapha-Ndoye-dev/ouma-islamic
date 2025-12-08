@@ -41,19 +41,22 @@ const TeacherDashboard = () => {
           </div>
         </header>
 
-        <div className="p-6 lg:p-8 space-y-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="p-6 lg:p-8 space-y-8">
+          <div className="flex flex-wrap gap-2 border-b border-border pb-4">
             <StatCard title="Étudiants" value={48} icon={Users} iconColor="primary" />
+            <div className="w-px bg-border hidden sm:block" />
             <StatCard title="Cours" value={6} icon={BookOpen} iconColor="gold" />
+            <div className="w-px bg-border hidden sm:block" />
             <StatCard title="Sessions" value={12} icon={Calendar} iconColor="accent" />
+            <div className="w-px bg-border hidden sm:block" />
             <StatCard title="Note" value="4.9" icon={Star} iconColor="gold" />
           </div>
 
-          <div className="neu-card p-5">
+          <section>
             <h2 className="font-semibold mb-4">Mes étudiants</h2>
-            <div className="space-y-3">
+            <div className="space-y-2">
               {students.map((student) => (
-                <div key={student.id} className="flex items-center gap-4 p-3 rounded-lg bg-background/50 border border-border/50">
+                <div key={student.id} className="flex items-center gap-4 p-3 rounded-lg border border-border/50 hover:bg-muted/30 transition-colors">
                   <UserAvatar name={student.name} size="md" />
                   <div className="flex-1 min-w-0">
                     <p className="font-medium text-sm">{student.name}</p>
@@ -71,7 +74,7 @@ const TeacherDashboard = () => {
                 </div>
               ))}
             </div>
-          </div>
+          </section>
         </div>
       </main>
     </div>
