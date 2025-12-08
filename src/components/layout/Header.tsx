@@ -98,7 +98,7 @@ const Header = () => {
         {/* Mobile & Tablet Navigation - Slide from right */}
         <div
           className={cn(
-            "lg:hidden fixed inset-y-0 right-0 w-72 bg-card border-l border-border shadow-2xl z-50 transform transition-transform duration-300 ease-out",
+            "lg:hidden fixed inset-y-0 right-0 w-72 bg-card border-l border-border shadow-2xl z-[100] transform transition-transform duration-300 ease-out",
             isMenuOpen ? "translate-x-0" : "translate-x-full"
           )}
         >
@@ -165,7 +165,7 @@ const Header = () => {
         {/* Overlay */}
         {isMenuOpen && (
           <div 
-            className="lg:hidden fixed inset-0 bg-background/80 backdrop-blur-sm z-40"
+            className="lg:hidden fixed inset-0 bg-background/80 backdrop-blur-sm z-[90]"
             onClick={() => setIsMenuOpen(false)}
           />
         )}
