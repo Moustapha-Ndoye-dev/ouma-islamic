@@ -48,7 +48,7 @@ const AdminDashboard = () => {
             <div className="w-px h-8 bg-border hidden sm:block" />
             <StatCard title="Cours" value={48} icon={BookOpen} iconColor="accent" />
             <div className="w-px h-8 bg-border hidden sm:block" />
-            <StatCard title="Revenus" value="€24,580" icon={DollarSign} iconColor="primary" />
+            <StatCard title="Revenus" value="16 120 000 FCFA" icon={DollarSign} iconColor="primary" />
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

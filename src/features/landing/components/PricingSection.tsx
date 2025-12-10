@@ -17,7 +17,7 @@ interface PricingPlan {
 const plans: PricingPlan[] = [
   {
     name: "Gratuit",
-    price: "0€",
+    price: "Gratuit",
     period: "pour toujours",
     description: "Parfait pour découvrir la plateforme",
     features: [
@@ -30,7 +30,7 @@ const plans: PricingPlan[] = [
   },
   {
     name: "Standard",
-    price: "19€",
+    price: "12 500 FCFA",
     period: "/mois",
     description: "Pour un apprentissage régulier",
     features: [
@@ -45,7 +45,7 @@ const plans: PricingPlan[] = [
   },
   {
     name: "Premium",
-    price: "39€",
+    price: "25 500 FCFA",
     period: "/mois",
     description: "Accompagnement personnalisé",
     features: [

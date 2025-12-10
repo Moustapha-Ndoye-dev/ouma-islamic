@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Menu, X, BookOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -8,10 +9,10 @@ const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const navLinks = [
-    { label: "Accueil", href: "#accueil" },
-    { label: "Cours", href: "#cours" },
-    { label: "Fonctionnalités", href: "#fonctionnalites" },
-    { label: "À propos", href: "#apropos" },
+    { label: "Accueil", href: "/" },
+    { label: "Cours", href: "/courses" },
+    { label: "Fonctionnalités", href: "/#fonctionnalites" },
+    { label: "À propos", href: "/#apropos" },
   ];
 
   return (
@@ -19,7 +20,7 @@ const Header = () => {
       <div className="container mx-auto px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 md:h-20">
           {/* Logo */}
-          <a href="#" className="flex items-center gap-2 group">
+          <Link to="/" className="flex items-center gap-2 group">
             <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center shadow-md group-hover:shadow-lg transition-shadow">
               <BookOpen className="w-5 h-5 text-primary-foreground" />
             </div>
@@ -29,30 +30,34 @@ const Header = () => {
               </span>
               <span className="text-xs text-muted-foreground -mt-1">Academy</span>
             </div>
-          </a>
+          </Link>
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center gap-8">
             {navLinks.map((link) => (
-              <a
+              <Link
                 key={link.label}
-                href={link.href}
+                to={link.href}
                 className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors relative after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-primary after:transition-all hover:after:w-full"
               >
                 {link.label}
-              </a>
+              </Link>
             ))}
           </nav>
 
           {/* CTA Buttons */}
           <div className="hidden md:flex items-center gap-3">
             <ThemeToggle />
-            <Button variant="ghost" size="sm">
-              Connexion
-            </Button>
-            <Button size="sm" className="neu-button px-5">
-              S'inscrire
-            </Button>
+            <Link to="/login">
+              <Button variant="ghost" size="sm">
+                Connexion
+              </Button>
+            </Link>
+            <Link to="/register">
+              <Button size="sm" className="neu-button px-5">
+                S'inscrire
+              </Button>
+            </Link>
           </div>
 
           {/* Mobile Menu Toggle */}
@@ -74,22 +79,26 @@ const Header = () => {
         >
           <nav className="flex flex-col gap-2">
             {navLinks.map((link) => (
-              <a
+              <Link
                 key={link.label}
-                href={link.href}
+                to={link.href}
                 className="px-4 py-2 text-sm font-medium text-muted-foreground hover:text-primary hover:bg-accent rounded-lg transition-colors"
                 onClick={() => setIsMenuOpen(false)}
               >
                 {link.label}
-              </a>
+              </Link>
             ))}
             <div className="flex flex-col gap-2 mt-2 px-4">
-              <Button variant="outline" size="sm" className="w-full">
-                Connexion
-              </Button>
-              <Button size="sm" className="w-full neu-button">
-                S'inscrire
-              </Button>
+              <Link to="/login" onClick={() => setIsMenuOpen(false)}>
+                <Button variant="outline" size="sm" className="w-full">
+                  Connexion
+                </Button>
+              </Link>
+              <Link to="/register" onClick={() => setIsMenuOpen(false)}>
+                <Button size="sm" className="w-full neu-button">
+                  S'inscrire
+                </Button>
+              </Link>
             </div>
           </nav>
         </div>
