@@ -1,3 +1,10 @@
+export interface Verse {
+  id: string;
+  arabic: string;
+  translation: string;
+  audioUrl?: string;
+}
+
 export interface Lesson {
   id: string;
   title: string;
@@ -6,6 +13,7 @@ export interface Lesson {
   description: string;
   isCompleted: boolean;
   isLocked: boolean;
+  verses?: Verse[];
 }
 
 export interface Course {
