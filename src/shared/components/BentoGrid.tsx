@@ -10,7 +10,7 @@ export function BentoGrid({ children, className }: BentoGridProps) {
   return (
     <div
       className={cn(
-        'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-3 sm:gap-4 lg:gap-6',
+        'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-6',
         className
       )}
     >
@@ -38,13 +38,13 @@ export function BentoCard({
 }: BentoCardProps) {
   const colSpanClasses = {
     1: 'col-span-1',
-    2: 'sm:col-span-2 md:col-span-2 lg:col-span-2',
+    2: 'sm:col-span-2 lg:col-span-2',
     3: 'sm:col-span-2 lg:col-span-3',
   };
 
   const rowSpanClasses = {
     1: 'row-span-1',
-    2: 'sm:row-span-2 md:row-span-2',
+    2: 'sm:row-span-2',
   };
 
   const gradientClasses = {
@@ -57,7 +57,7 @@ export function BentoCard({
   return (
     <div
       className={cn(
-        'neu-card p-6 lg:p-8 overflow-hidden relative group',
+        'neu-card p-4 sm:p-6 lg:p-8 overflow-hidden relative group',
         colSpanClasses[colSpan],
         rowSpanClasses[rowSpan],
         gradientClasses[gradient],

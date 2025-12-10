@@ -76,27 +76,27 @@ const FeaturesGrid = () => {
   const { ref, isVisible } = useScrollAnimation<HTMLDivElement>();
 
   return (
-    <section id="fonctionnalites" className="py-20 lg:py-28 bg-background relative overflow-hidden">
+    <section id="fonctionnalites" className="py-12 sm:py-20 lg:py-28 bg-background relative overflow-hidden">
       {/* Background Pattern */}
       <div className="absolute inset-0 islamic-pattern opacity-30" />
       
-      <div className="container mx-auto px-6 lg:px-8 relative z-10">
+      <div className="container mx-auto px-6 sm:px-8 lg:px-12 relative z-10">
         {/* Section Header */}
         <div 
           ref={ref}
           className={cn(
-            "text-center max-w-3xl mx-auto mb-12 lg:mb-16 transition-all duration-700",
+            "text-center max-w-3xl mx-auto mb-8 sm:mb-12 lg:mb-16 transition-all duration-700",
             isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
           )}
         >
-          <Badge variant="outline" className="mb-4 px-4 py-1.5 text-sm bg-card">
+          <Badge variant="outline" className="mb-3 sm:mb-4 px-3 sm:px-4 py-1 sm:py-1.5 text-xs sm:text-sm bg-card">
             Fonctionnalités
           </Badge>
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-4 sm:mb-6">
             Tout ce qu'il faut pour{" "}
             <span className="gradient-gold-text">exceller</span>
           </h2>
-          <p className="text-lg text-muted-foreground">
+          <p className="text-base sm:text-lg text-muted-foreground px-2">
             Une plateforme complète conçue pour maximiser votre apprentissage du Coran.
           </p>
         </div>
@@ -114,18 +114,18 @@ const FeaturesGrid = () => {
               )}
               style={{ transitionDelay: `${index * 100}ms` } as React.CSSProperties}
             >
-              <div className="flex items-start gap-4">
+              <div className="flex items-start gap-3 sm:gap-4">
                 <div 
-                  className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0"
+                  className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center flex-shrink-0"
                   style={{ background: 'var(--gradient-primary)' }}
                 >
-                  <feature.icon className="w-6 h-6 text-primary-foreground" />
+                  <feature.icon className="w-5 h-5 sm:w-6 sm:h-6 text-primary-foreground" />
                 </div>
-                <div>
-                  <h3 className="text-lg font-bold mb-2 group-hover:text-primary transition-colors">
+                <div className="min-w-0">
+                  <h3 className="text-base sm:text-lg font-bold mb-1 sm:mb-2 group-hover:text-primary transition-colors">
                     {feature.title}
                   </h3>
-                  <p className="text-muted-foreground text-sm leading-relaxed">
+                  <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed">
                     {feature.description}
                   </p>
                 </div>
