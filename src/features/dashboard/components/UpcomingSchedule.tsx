@@ -1,6 +1,6 @@
 import { Calendar, Clock, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { UserAvatar } from "@/shared/components/UserAvatar";
+import { UserAvatar } from "@/components/shared/components/UserAvatar";
 
 interface ScheduleItem {
   id: string;

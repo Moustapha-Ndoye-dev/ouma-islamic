@@ -2,7 +2,7 @@ import { Users, GraduationCap, BookOpen, DollarSign, Bell, Settings } from "luci
 import { DashboardSidebar } from "../components/DashboardSidebar";
 import { StatCard } from "../components/StatCard";
 import { Button } from "@/components/ui/button";
-import { UserAvatar } from "@/shared/components/UserAvatar";
+import { UserAvatar } from "@/components/shared/components/UserAvatar";
 
 const recentUsers = [
   { id: "1", name: "Aminata Koné", role: "Étudiant", date: "Il y a 2h" },

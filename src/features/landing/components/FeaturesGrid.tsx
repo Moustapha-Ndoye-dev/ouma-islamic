@@ -9,8 +9,8 @@ import {
   Globe
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { BentoGrid, BentoCard } from "@/shared/components/BentoGrid";
-import { useScrollAnimation } from "@/shared/hooks/useScrollAnimation";
+import { BentoGrid, BentoCard } from "@/components/shared/components/BentoGrid";
+import { useScrollAnimation } from "@/components/shared/hooks/useScrollAnimation";
 import { cn } from "@/lib/utils";
 
 const features = [

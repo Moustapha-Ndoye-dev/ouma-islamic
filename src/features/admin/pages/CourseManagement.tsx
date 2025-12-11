@@ -21,7 +21,7 @@ import { DashboardSidebar } from "@/features/dashboard/components/DashboardSideb
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { UserAvatar } from "@/shared/components/UserAvatar";
+import { UserAvatar } from "@/components/shared/components/UserAvatar";
 import {
   Select,
   SelectContent,

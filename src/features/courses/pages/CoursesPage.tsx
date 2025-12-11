@@ -4,7 +4,7 @@ import { Search, Filter, BookOpen, Clock, Users, Star, X, ChevronDown } from "lu
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { GlassCard } from "@/shared/components/GlassCard";
+import { GlassCard } from "@/components/shared/components/GlassCard";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { cn } from "@/lib/utils";

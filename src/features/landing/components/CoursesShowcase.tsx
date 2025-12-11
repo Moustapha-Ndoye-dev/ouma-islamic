@@ -2,8 +2,8 @@ import { BookOpen, Clock, Users, Star, ArrowRight, Play } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { GlassCard } from "@/shared/components/GlassCard";
-import { useScrollAnimation } from "@/shared/hooks/useScrollAnimation";
+import { GlassCard } from "@/components/shared/components/GlassCard";
+import { useScrollAnimation } from "@/components/shared/hooks/useScrollAnimation";
 import { cn } from "@/lib/utils";
 
 interface Course {

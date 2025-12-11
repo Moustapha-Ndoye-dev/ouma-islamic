@@ -16,7 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { UserAvatar } from "@/shared/components/UserAvatar";
+import { UserAvatar } from "@/components/shared/components/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 

@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Sparkles, CheckCircle2 } from "lucide-react";
-import { useScrollAnimation } from "@/shared/hooks/useScrollAnimation";
+import { useScrollAnimation } from "@/components/shared/hooks/useScrollAnimation";
 import { cn } from "@/lib/utils";
 
 const CTASection = () => {

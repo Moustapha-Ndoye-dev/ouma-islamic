@@ -1,8 +1,8 @@
 import { Star, Quote } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { GlassCard } from "@/shared/components/GlassCard";
-import { useScrollAnimation } from "@/shared/hooks/useScrollAnimation";
-import { UserAvatar } from "@/shared/components/UserAvatar";
+import { GlassCard } from "@/components/shared/components/GlassCard";
+import { useScrollAnimation } from "@/components/shared/hooks/useScrollAnimation";
+import { UserAvatar } from "@/components/shared/components/UserAvatar";
 import { cn } from "@/lib/utils";
 
 interface Testimonial {

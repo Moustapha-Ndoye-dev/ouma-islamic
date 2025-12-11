@@ -2,7 +2,7 @@ import { Check, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { useScrollAnimation } from "@/shared/hooks/useScrollAnimation";
+import { useScrollAnimation } from "@/components/shared/hooks/useScrollAnimation";
 
 interface PricingPlan {
   name: string;

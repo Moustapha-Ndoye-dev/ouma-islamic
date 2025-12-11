@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Play, ArrowRight, Sparkles } from "lucide-react";
-import { AnimatedCounter } from "@/shared/components/AnimatedCounter";
-import { useScrollAnimation } from "@/shared/hooks/useScrollAnimation";
+import { AnimatedCounter } from "@/components/shared/components/AnimatedCounter";
+import { useScrollAnimation } from "@/components/shared/hooks/useScrollAnimation";
 import { cn } from "@/lib/utils";
 
 const HeroSection = () => {

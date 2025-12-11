@@ -2,7 +2,7 @@ import { Users, BookOpen, Calendar, Star, Bell, Plus } from "lucide-react";
 import { DashboardSidebar } from "../components/DashboardSidebar";
 import { StatCard } from "../components/StatCard";
 import { Button } from "@/components/ui/button";
-import { UserAvatar } from "@/shared/components/UserAvatar";
+import { UserAvatar } from "@/components/shared/components/UserAvatar";
 
 const students = [
   { id: "1", name: "Fatima Diallo", progress: 75, course: "Tajwid" },
