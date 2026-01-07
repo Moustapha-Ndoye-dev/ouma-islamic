@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
   Save,
@@ -45,12 +46,15 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { courseService, type CreateCourseData, type UpdateCourseData } from "@/services/api.course.service";
+import { categoryService, type Category } from "@/services/api.category.service";
+import { useToast } from "@/hooks/use-toast";
 
 interface Lesson {
   id: string;
   title: string;
   duration: string;
-  type: "video" | "audio" | "text";
+  type: "video" | "text";
 }
 
 interface Module {
@@ -63,34 +67,56 @@ interface Module {
 const CourseForm = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
   const isEditing = Boolean(id);
 
-  const [isLoading, setIsLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("details");
-  const [modules, setModules] = useState<Module[]>([
-    {
-      id: "1",
-      title: "Module 1: Introduction",
-      description: "Introduction au cours",
-      lessons: [
-        { id: "1", title: "Bienvenue", duration: "5 min", type: "video" },
-        { id: "2", title: "Présentation du programme", duration: "10 min", type: "video" },
-      ],
-    },
-  ]);
+  const [modules, setModules] = useState<Module[]>([]);
+
+  // Load categories
+  const { data: categoriesResponse } = useQuery({
+    queryKey: ["categories"],
+    queryFn: () => categoryService.getCategories(true),
+  });
+  const categories: Category[] = categoriesResponse?.data || [];
+
+  // Load course if editing
+  const { data: courseResponse, isLoading: isLoadingCourse } = useQuery({
+    queryKey: ["course", id],
+    queryFn: () => courseService.getCourse(Number(id!)),
+    enabled: isEditing && !!id,
+  });
 
   const [courseData, setCourseData] = useState({
-    title: isEditing ? "Initiation à la lecture du Coran" : "",
-    description: isEditing ? "Apprenez les bases de la lecture coranique..." : "",
-    category: isEditing ? "lecture" : "",
-    level: isEditing ? "beginner" : "",
-    language: "fr",
-    duration: isEditing ? "12 semaines" : "",
-    price: isEditing ? "0" : "",
-    isFree: isEditing ? true : false,
-    isPublished: isEditing ? true : false,
+    title: "",
+    description: "",
+    category_id: "",
+    level: "" as "Débutant" | "Intermédiaire" | "Avancé" | "",
+    duration: "",
+    price: "",
+    featured: false,
+    is_published: false,
     thumbnail: null as File | null,
   });
+
+  // Initialize form data when course is loaded
+  useEffect(() => {
+    if (courseResponse?.data && isEditing) {
+      const course = courseResponse.data;
+      setCourseData({
+        title: course.title,
+        description: course.description,
+        category_id: String(course.category_id),
+        level: course.level,
+        duration: course.duration || "",
+        price: course.price ? String(course.price) : "",
+        featured: course.featured,
+        is_published: course.is_published,
+        thumbnail: null,
+      });
+    }
+  }, [courseResponse, isEditing]);
 
   const [newModuleOpen, setNewModuleOpen] = useState(false);
   const [newModule, setNewModule] = useState({ title: "", description: "" });
@@ -100,16 +126,61 @@ const CourseForm = () => {
   const [newLesson, setNewLesson] = useState({
     title: "",
     description: "",
-    type: "video" as "video" | "audio" | "text",
+    type: "video" as "video" | "text",
     duration: "",
+  });
+
+  // Create/Update mutation
+  const saveMutation = useMutation({
+    mutationFn: async (data: CreateCourseData | UpdateCourseData) => {
+      if (isEditing && id) {
+        return courseService.updateCourse(Number(id), data as UpdateCourseData);
+      } else {
+        return courseService.createCourse(data as CreateCourseData);
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["courses"] });
+      toast({
+        title: "Succès",
+        description: isEditing ? "Cours mis à jour avec succès." : "Cours créé avec succès.",
+      });
+      navigate("/teacher/courses");
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Erreur",
+        description: error.message || "Une erreur est survenue lors de l'enregistrement.",
+        variant: "destructive",
+      });
+    },
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    setIsLoading(false);
-    navigate("/teacher/courses");
+    
+    // Validation
+    if (!courseData.title || !courseData.description || !courseData.category_id || !courseData.level) {
+      toast({
+        title: "Erreur",
+        description: "Veuillez remplir tous les champs obligatoires.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const payload: CreateCourseData | UpdateCourseData = {
+      title: courseData.title,
+      description: courseData.description,
+      category_id: Number(courseData.category_id),
+      level: courseData.level as "Débutant" | "Intermédiaire" | "Avancé",
+      duration: courseData.duration || null,
+      price: courseData.price ? Number(courseData.price) : null,
+      featured: courseData.featured,
+      ...(isEditing && { is_published: courseData.is_published }),
+    };
+
+    saveMutation.mutate(payload);
   };
 
   const handleAddModule = () => {
@@ -254,20 +325,21 @@ const CourseForm = () => {
                       <div className="space-y-2">
                         <Label htmlFor="category">Catégorie *</Label>
                         <Select
-                          value={courseData.category}
+                          value={courseData.category_id}
                           onValueChange={(value) =>
-                            setCourseData({ ...courseData, category: value })
+                            setCourseData({ ...courseData, category_id: value })
                           }
+                          disabled={isLoadingCourse}
                         >
                           <SelectTrigger>
-                            <SelectValue placeholder="Sélectionner" />
+                            <SelectValue placeholder="Sélectionner une catégorie" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="lecture">Lecture</SelectItem>
-                            <SelectItem value="memorisation">Mémorisation</SelectItem>
-                            <SelectItem value="tajwid">Tajwid</SelectItem>
-                            <SelectItem value="tafsir">Tafsir</SelectItem>
-                            <SelectItem value="sciences">Sciences</SelectItem>
+                            {categories.map((category) => (
+                              <SelectItem key={category.id} value={String(category.id)}>
+                                {category.name}
+                              </SelectItem>
+                            ))}
                           </SelectContent>
                         </Select>
                       </div>
@@ -277,16 +349,16 @@ const CourseForm = () => {
                         <Select
                           value={courseData.level}
                           onValueChange={(value) =>
-                            setCourseData({ ...courseData, level: value })
+                            setCourseData({ ...courseData, level: value as "Débutant" | "Intermédiaire" | "Avancé" })
                           }
                         >
                           <SelectTrigger>
-                            <SelectValue placeholder="Sélectionner" />
+                            <SelectValue placeholder="Sélectionner un niveau" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="beginner">Débutant</SelectItem>
-                            <SelectItem value="intermediate">Intermédiaire</SelectItem>
-                            <SelectItem value="advanced">Avancé</SelectItem>
+                            <SelectItem value="Débutant">Débutant</SelectItem>
+                            <SelectItem value="Intermédiaire">Intermédiaire</SelectItem>
+                            <SelectItem value="Avancé">Avancé</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
@@ -532,17 +604,16 @@ const CourseForm = () => {
                   </div>
                   <div className="space-y-2">
                     <Label>Type de contenu</Label>
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-2 gap-2">
                       {[
                         { value: "video", label: "Vidéo", icon: Video },
-                        { value: "audio", label: "Audio", icon: Headphones },
                         { value: "text", label: "Texte", icon: FileText },
                       ].map(({ value, label, icon: Icon }) => (
                         <button
                           key={value}
                           type="button"
                           onClick={() =>
-                            setNewLesson({ ...newLesson, type: value as "video" | "audio" | "text" })
+                            setNewLesson({ ...newLesson, type: value as "video" | "text" })
                           }
                           className={`flex flex-col items-center gap-2 p-4 rounded-lg border-2 transition-colors ${
                             newLesson.type === value

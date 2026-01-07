@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Search, Filter, Clock, Users, Star, BookOpen, ChevronDown, Grid3X3, List } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Search, Filter, Clock, Users, Star, BookOpen, ChevronDown, Grid3X3, List, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -19,107 +20,13 @@ import {
 } from "@/components/ui/dropdown-menu";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-
-const courses = [
-  {
-    id: "1",
-    title: "Initiation à la lecture du Coran",
-    description: "Apprenez les bases de la lecture coranique avec les règles de Tajwid fondamentales.",
-    instructor: "Sheikh Ahmad",
-    category: "Lecture",
-    level: "Débutant",
-    duration: "12 semaines",
-    lessonsCount: 24,
-    studentsCount: 1234,
-    rating: 4.9,
-    thumbnail: "/placeholder.svg",
-    price: "Gratuit",
-    isFeatured: true,
-  },
-  {
-    id: "2",
-    title: "Mémorisation du Juz Amma",
-    description: "Mémorisez le 30ème Juz du Coran avec une méthode éprouvée et efficace.",
-    instructor: "Ustadha Khadija",
-    category: "Mémorisation",
-    level: "Débutant",
-    duration: "16 semaines",
-    lessonsCount: 37,
-    studentsCount: 892,
-    rating: 4.8,
-    thumbnail: "/placeholder.svg",
-    price: "32 000 FCFA",
-    isFeatured: true,
-  },
-  {
-    id: "3",
-    title: "Tajwid Intermédiaire",
-    description: "Perfectionnez votre récitation avec les règles avancées du Tajwid.",
-    instructor: "Sheikh Omar",
-    category: "Tajwid",
-    level: "Intermédiaire",
-    duration: "8 semaines",
-    lessonsCount: 15,
-    studentsCount: 567,
-    rating: 4.9,
-    thumbnail: "/placeholder.svg",
-    price: "52 000 FCFA",
-    isFeatured: false,
-  },
-  {
-    id: "4",
-    title: "Tafsir Sourate Al-Baqara",
-    description: "Étude approfondie de la plus longue sourate du Coran.",
-    instructor: "Dr. Fatima",
-    category: "Tafsir",
-    level: "Avancé",
-    duration: "20 semaines",
-    lessonsCount: 40,
-    studentsCount: 345,
-    rating: 4.7,
-    thumbnail: "/placeholder.svg",
-    price: "65 000 FCFA",
-    isFeatured: false,
-  },
-  {
-    id: "5",
-    title: "Les sciences du Coran",
-    description: "Introduction aux sciences coraniques et à l'histoire de la révélation.",
-    instructor: "Sheikh Ahmad",
-    category: "Sciences",
-    level: "Intermédiaire",
-    duration: "10 semaines",
-    lessonsCount: 20,
-    studentsCount: 456,
-    rating: 4.8,
-    thumbnail: "/placeholder.svg",
-    price: "45 000 FCFA",
-    isFeatured: false,
-  },
-  {
-    id: "6",
-    title: "Mémorisation Juz Tabarak",
-    description: "Mémorisez le 29ème Juz avec des techniques de répétition efficaces.",
-    instructor: "Ustadha Khadija",
-    category: "Mémorisation",
-    level: "Intermédiaire",
-    duration: "14 semaines",
-    lessonsCount: 28,
-    studentsCount: 678,
-    rating: 4.9,
-    thumbnail: "/placeholder.svg",
-    price: "38 500 FCFA",
-    isFeatured: true,
-  },
-];
-
-const categories = ["Tous", "Lecture", "Mémorisation", "Tajwid", "Tafsir", "Sciences"];
-const levels = ["Tous", "Débutant", "Intermédiaire", "Avancé"];
+import { courseService } from "@/services/api.course.service";
+import { categoryService } from "@/services/api.category.service";
 
 const CoursesList = () => {
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("Tous");
-  const [selectedLevel, setSelectedLevel] = useState("Tous");
+  const [selectedCategory, setSelectedCategory] = useState<string>("");
+  const [selectedLevel, setSelectedLevel] = useState<string>("Tous");
   const [sortBy, setSortBy] = useState("popular");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [priceFilters, setPriceFilters] = useState({
@@ -127,28 +34,44 @@ const CoursesList = () => {
     paid: true,
   });
 
-  const filteredCourses = courses.filter((course) => {
-    const matchesSearch = course.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      course.description.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesCategory = selectedCategory === "Tous" || course.category === selectedCategory;
-    const matchesLevel = selectedLevel === "Tous" || course.level === selectedLevel;
-    const matchesPrice = (priceFilters.free && course.price === "Gratuit") ||
-      (priceFilters.paid && course.price !== "Gratuit");
-    return matchesSearch && matchesCategory && matchesLevel && matchesPrice;
+  // Load categories
+  const { data: categoriesResponse } = useQuery({
+    queryKey: ["categories"],
+    queryFn: () => categoryService.getCategories(true),
   });
+  const categories = categoriesResponse?.data || [];
+
+  // Load courses
+  const { data: coursesResponse, isLoading } = useQuery({
+    queryKey: ["courses", selectedCategory, selectedLevel, searchQuery],
+    queryFn: () => courseService.getCourses({
+      category: selectedCategory ? Number(selectedCategory) : undefined,
+      level: selectedLevel !== "Tous" ? selectedLevel : undefined,
+      search: searchQuery || undefined,
+    }),
+  });
+  const courses = coursesResponse?.data || [];
+
+  const filteredCourses = courses.filter((course) => {
+    const matchesPrice = (priceFilters.free && (!course.price || course.price === 0)) ||
+      (priceFilters.paid && course.price && course.price > 0);
+    return matchesPrice;
+  });
+
+  const levels = ["Tous", "Débutant", "Intermédiaire", "Avancé"];
 
   const sortedCourses = [...filteredCourses].sort((a, b) => {
     switch (sortBy) {
       case "popular":
-        return b.studentsCount - a.studentsCount;
+        return (b.students_count || 0) - (a.students_count || 0);
       case "rating":
-        return b.rating - a.rating;
+        return (b.rating || 0) - (a.rating || 0);
       case "newest":
-        return 0;
+        return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
       case "price-low":
-        return (a.price === "Gratuit" ? 0 : parseInt(a.price)) - (b.price === "Gratuit" ? 0 : parseInt(b.price));
+        return (a.price || 0) - (b.price || 0);
       case "price-high":
-        return (b.price === "Gratuit" ? 0 : parseInt(b.price)) - (a.price === "Gratuit" ? 0 : parseInt(a.price));
+        return (b.price || 0) - (a.price || 0);
       default:
         return 0;
     }
@@ -190,15 +113,23 @@ const CoursesList = () => {
           <div className="flex flex-col md:flex-row gap-4 mb-8">
             {/* Category Pills */}
             <div className="flex flex-wrap gap-2 flex-1">
+              <Button
+                variant={selectedCategory === "" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setSelectedCategory("")}
+                className={selectedCategory === "" ? "neu-button" : ""}
+              >
+                Toutes
+              </Button>
               {categories.map((category) => (
                 <Button
-                  key={category}
-                  variant={selectedCategory === category ? "default" : "outline"}
+                  key={category.id}
+                  variant={selectedCategory === String(category.id) ? "default" : "outline"}
                   size="sm"
-                  onClick={() => setSelectedCategory(category)}
-                  className={selectedCategory === category ? "neu-button" : ""}
+                  onClick={() => setSelectedCategory(String(category.id))}
+                  className={selectedCategory === String(category.id) ? "neu-button" : ""}
                 >
-                  {category}
+                  {category.name}
                 </Button>
               ))}
             </div>
@@ -289,43 +220,56 @@ const CoursesList = () => {
             {sortedCourses.length} cours trouvé{sortedCourses.length > 1 ? "s" : ""}
           </p>
 
-          {/* Courses Grid */}
-          {viewMode === "grid" ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {sortedCourses.map((course) => (
-                <Link
-                  key={course.id}
-                  to={`/course/${course.id}`}
-                  className="group"
-                >
-                  <article className="neu-card overflow-hidden h-full flex flex-col">
-                    {/* Thumbnail */}
-                    <div className="relative aspect-video bg-muted overflow-hidden">
-                      <img
-                        src={course.thumbnail}
-                        alt={course.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-                      {course.isFeatured && (
-                        <Badge className="absolute top-3 left-3 bg-primary">
-                          Populaire
-                        </Badge>
-                      )}
-                      <Badge
-                        variant="secondary"
-                        className="absolute top-3 right-3"
-                      >
-                        {course.price}
-                      </Badge>
-                    </div>
+          {/* Loading State */}
+          {isLoading ? (
+            <div className="flex items-center justify-center py-12">
+              <Loader2 className="w-8 h-8 animate-spin text-primary" />
+            </div>
+          ) : (
+            <>
+              {/* Courses Grid */}
+              {viewMode === "grid" ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {sortedCourses.map((course) => (
+                    <Link
+                      key={course.id}
+                      to={`/course/${course.id}`}
+                      className="group"
+                    >
+                      <article className="neu-card overflow-hidden h-full flex flex-col">
+                        {/* Thumbnail */}
+                        <div className="relative aspect-video bg-muted overflow-hidden">
+                          {course.thumbnail ? (
+                            <img
+                              src={course.thumbnail}
+                              alt={course.title}
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center bg-primary/10">
+                              <BookOpen className="w-12 h-12 text-primary/30" />
+                            </div>
+                          )}
+                          {course.featured && (
+                            <Badge className="absolute top-3 left-3 bg-primary">
+                              Populaire
+                            </Badge>
+                          )}
+                          <Badge
+                            variant="secondary"
+                            className="absolute top-3 right-3"
+                          >
+                            {course.price ? `${course.price} FCFA` : "Gratuit"}
+                          </Badge>
+                        </div>
 
-                    {/* Content */}
-                    <div className="p-5 flex flex-col flex-1">
-                      <div className="flex items-center gap-2 mb-2">
-                        <Badge variant="outline" className="text-xs">
-                          {course.category}
-                        </Badge>
-                        <Badge variant="outline" className="text-xs">
+                        {/* Content */}
+                        <div className="p-5 flex flex-col flex-1">
+                          <div className="flex items-center gap-2 mb-2">
+                            <Badge variant="outline" className="text-xs">
+                              {course.category?.name || "Non catégorisé"}
+                            </Badge>
+                            <Badge variant="outline" className="text-xs">
                           {course.level}
                         </Badge>
                       </div>
@@ -345,24 +289,28 @@ const CoursesList = () => {
                         </div>
                         <div className="flex items-center gap-1">
                           <BookOpen className="w-4 h-4" />
-                          {course.lessonsCount} leçons
+                          {course.lessons_count || 0} leçon{course.lessons_count !== 1 ? "s" : ""}
                         </div>
                       </div>
 
                       <div className="flex items-center justify-between pt-4 border-t border-border">
-                        <div className="flex items-center gap-2">
-                          <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-                            <span className="text-xs font-medium text-primary">
-                              {course.instructor.split(" ").map((n) => n[0]).join("")}
+                        {course.instructor && (
+                          <div className="flex items-center gap-2">
+                            <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+                              <span className="text-xs font-medium text-primary">
+                                {course.instructor.first_name[0]}{course.instructor.last_name[0]}
+                              </span>
+                            </div>
+                            <span className="text-sm font-medium">
+                              {course.instructor.first_name} {course.instructor.last_name}
                             </span>
                           </div>
-                          <span className="text-sm font-medium">{course.instructor}</span>
-                        </div>
+                        )}
                         <div className="flex items-center gap-1">
                           <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-                          <span className="text-sm font-medium">{course.rating}</span>
+                          <span className="text-sm font-medium">{course.rating || "N/A"}</span>
                           <span className="text-xs text-muted-foreground">
-                            ({course.studentsCount})
+                            ({course.students_count || 0})
                           </span>
                         </div>
                       </div>
@@ -370,6 +318,10 @@ const CoursesList = () => {
                   </article>
                 </Link>
               ))}
+            </div>
+          ) : sortedCourses.length === 0 ? (
+            <div className="text-center py-12">
+              <p className="text-muted-foreground">Aucun cours trouvé.</p>
             </div>
           ) : (
             /* List View */
@@ -383,11 +335,17 @@ const CoursesList = () => {
                   <article className="neu-card p-4 flex gap-4">
                     {/* Thumbnail */}
                     <div className="relative w-48 h-32 rounded-lg bg-muted overflow-hidden flex-shrink-0">
-                      <img
-                        src={course.thumbnail}
-                        alt={course.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
+                      {course.thumbnail ? (
+                        <img
+                          src={course.thumbnail}
+                          alt={course.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center bg-primary/10">
+                          <BookOpen className="w-8 h-8 text-primary/30" />
+                        </div>
+                      )}
                     </div>
 
                     {/* Content */}
@@ -396,12 +354,12 @@ const CoursesList = () => {
                         <div>
                           <div className="flex items-center gap-2 mb-1">
                             <Badge variant="outline" className="text-xs">
-                              {course.category}
+                              {course.category?.name || "Non catégorisé"}
                             </Badge>
                             <Badge variant="outline" className="text-xs">
                               {course.level}
                             </Badge>
-                            {course.isFeatured && (
+                            {course.featured && (
                               <Badge className="bg-primary text-xs">Populaire</Badge>
                             )}
                           </div>
@@ -410,7 +368,7 @@ const CoursesList = () => {
                           </h3>
                         </div>
                         <span className="text-lg font-bold text-primary whitespace-nowrap">
-                          {course.price}
+                          {course.price ? `${course.price} FCFA` : "Gratuit"}
                         </span>
                       </div>
 
@@ -419,24 +377,26 @@ const CoursesList = () => {
                       </p>
 
                       <div className="flex items-center gap-6 mt-3">
-                        <span className="text-sm text-muted-foreground">
-                          Par {course.instructor}
-                        </span>
+                        {course.instructor && (
+                          <span className="text-sm text-muted-foreground">
+                            Par {course.instructor.first_name} {course.instructor.last_name}
+                          </span>
+                        )}
                         <div className="flex items-center gap-1 text-sm text-muted-foreground">
                           <Clock className="w-4 h-4" />
-                          {course.duration}
+                          {course.duration || "N/A"}
                         </div>
                         <div className="flex items-center gap-1 text-sm text-muted-foreground">
                           <BookOpen className="w-4 h-4" />
-                          {course.lessonsCount} leçons
+                          {course.lessons_count || 0} leçon{course.lessons_count !== 1 ? "s" : ""}
                         </div>
                         <div className="flex items-center gap-1 text-sm text-muted-foreground">
                           <Users className="w-4 h-4" />
-                          {course.studentsCount}
+                          {course.students_count || 0}
                         </div>
                         <div className="flex items-center gap-1">
                           <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-                          <span className="text-sm font-medium">{course.rating}</span>
+                          <span className="text-sm font-medium">{course.rating || "N/A"}</span>
                         </div>
                       </div>
                     </div>
@@ -446,25 +406,7 @@ const CoursesList = () => {
             </div>
           )}
 
-          {/* Empty State */}
-          {sortedCourses.length === 0 && (
-            <div className="text-center py-16">
-              <BookOpen className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
-              <h3 className="text-xl font-serif font-bold mb-2">Aucun cours trouvé</h3>
-              <p className="text-muted-foreground mb-6">
-                Essayez de modifier vos filtres ou votre recherche.
-              </p>
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setSearchQuery("");
-                  setSelectedCategory("Tous");
-                  setSelectedLevel("Tous");
-                }}
-              >
-                Réinitialiser les filtres
-              </Button>
-            </div>
+            </>
           )}
         </div>
       </main>
