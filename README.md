@@ -95,6 +95,8 @@ npm run dev
 
 Par défaut, le serveur de développement Vite utilise le port **8081** (voir `vite.config.ts`).
 
+Variables d’environnement côté frontend : copier **`.env.example`** vers **`.env`** et renseigner les clés optionnelles (API Claude, Eleven Labs, URL de l’API).
+
 ### 3. Backend (`backend/`)
 
 ```bash
