@@ -19,7 +19,6 @@ return new class extends Migration
             $table->text('description');
             $table->text('content')->nullable(); // Contenu textuel/transcript
             $table->string('video_url')->nullable();
-            $table->string('audio_url')->nullable();
             $table->string('duration')->nullable(); // Format: "15:00"
             $table->integer('order')->default(0);
             $table->boolean('is_locked')->default(false);

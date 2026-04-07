@@ -210,4 +210,238 @@
   .font-arabic {
     font-family: var(--font-arabic);
   }
+
+  /* ═══════════════════════════════════════════
+     Mushaf (Traditional Quran Book) Styles
+     ═══════════════════════════════════════════ */
+
+  /* Double-border ornamental frame with parchment background */
+  .mushaf-frame {
+    background: linear-gradient(to bottom, #fdf8ef, #faf3e3);
+    border: 3px solid #D4AF37;
+    border-radius: 6px;
+    box-shadow:
+      inset 0 0 0 8px #fdf8ef,
+      inset 0 0 0 9px #D4AF37,
+      0 4px 20px rgba(0, 0, 0, 0.08);
+    padding: 1.5rem;
+    position: relative;
+    min-height: 60vh;
+  }
+
+  @media (min-width: 768px) {
+    .mushaf-frame {
+      padding: 2.5rem;
+    }
+  }
+
+  /* Surah name cartouche — green pill with gold border */
+  .mushaf-surah-header {
+    background: linear-gradient(135deg, #1B4332, #2d6b4a);
+    color: #fdf8ef;
+    border-radius: 999px;
+    padding: 0.6rem 2rem;
+    text-align: center;
+    border: 2px solid #D4AF37;
+    margin: 0 auto 1.5rem;
+    max-width: 320px;
+    box-shadow: 0 2px 8px rgba(27, 67, 50, 0.3);
+  }
+
+  .mushaf-surah-header .surah-name-ar {
+    font-family: var(--font-arabic);
+    font-size: 1.4rem;
+    display: block;
+    line-height: 1.6;
+  }
+
+  .mushaf-surah-header .surah-name-latin {
+    font-size: 0.75rem;
+    opacity: 0.8;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* Ornamental Bismillah section */
+  .mushaf-bismillah {
+    text-align: center;
+    padding: 1rem 0 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+  }
+
+  .mushaf-bismillah .bismillah-text {
+    font-family: var(--font-arabic);
+    font-size: 1.6rem;
+    color: hsl(var(--foreground));
+    line-height: 2;
+  }
+
+  @media (min-width: 768px) {
+    .mushaf-bismillah .bismillah-text {
+      font-size: 2rem;
+    }
+  }
+
+  /* Gold floral ornaments */
+  .mushaf-ornament {
+    color: hsl(var(--gold));
+    font-size: 1.4rem;
+    opacity: 0.85;
+    user-select: none;
+  }
+
+  /* Verse end mark — gold with Arabic numerals */
+  .verse-end-mark {
+    display: inline;
+    color: hsl(var(--gold));
+    font-family: var(--font-arabic);
+    font-size: 0.85em;
+    margin: 0 0.15rem;
+    vertical-align: middle;
+    user-select: none;
+    cursor: default;
+  }
+
+  /* Continuous Mushaf text — justified RTL */
+  .font-arabic-mushaf {
+    font-family: var(--font-arabic);
+    line-height: 3;
+    text-align: justify;
+    text-align-last: center;
+    direction: rtl;
+    word-spacing: 0.05em;
+  }
+
+  /* Font size variants */
+  .mushaf-font-sm {
+    font-size: 1.3rem;
+  }
+
+  .mushaf-font-md {
+    font-size: 1.7rem;
+  }
+
+  .mushaf-font-lg {
+    font-size: 2.1rem;
+  }
+
+  @media (min-width: 768px) {
+    .mushaf-font-sm {
+      font-size: 1.6rem;
+    }
+    .mushaf-font-md {
+      font-size: 2rem;
+    }
+    .mushaf-font-lg {
+      font-size: 2.5rem;
+    }
+  }
+
+  /* Individual verse text — hover/active highlight */
+  .mushaf-verse-text {
+    cursor: pointer;
+    border-radius: 4px;
+    padding: 0 2px;
+    transition: background-color 0.2s ease;
+  }
+
+  .mushaf-verse-text:hover {
+    background-color: hsl(var(--gold) / 0.12);
+  }
+
+  .mushaf-verse-text.verse-active {
+    background-color: hsl(var(--gold) / 0.2);
+  }
+
+  /* Floating bottom toolbar */
+  .mushaf-toolbar {
+    position: fixed;
+    bottom: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 30;
+    background: hsl(var(--card) / 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 999px;
+    border: 1px solid hsl(var(--border));
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
+    padding: 0.5rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    max-width: calc(100vw - 2rem);
+  }
+
+  .mushaf-toolbar.toolbar-hidden {
+    opacity: 0;
+    transform: translateX(-50%) translateY(20px);
+    pointer-events: none;
+  }
+
+  .mushaf-toolbar .toolbar-separator {
+    width: 1px;
+    height: 1.5rem;
+    background: hsl(var(--border));
+    flex-shrink: 0;
+  }
+
+  /* Font size toggle buttons */
+  .font-size-btn {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-arabic);
+    border: 1px solid transparent;
+    background: transparent;
+    color: hsl(var(--muted-foreground));
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .font-size-btn:hover {
+    background: hsl(var(--accent));
+    color: hsl(var(--accent-foreground));
+  }
+
+  .font-size-btn.active {
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+    border-color: hsl(var(--primary));
+  }
+
+  /* ── Dark mode overrides for Mushaf ── */
+  .dark .mushaf-frame {
+    background: linear-gradient(to bottom, hsl(160 25% 10%), hsl(160 20% 8%));
+    border-color: hsl(42 60% 40%);
+    box-shadow:
+      inset 0 0 0 8px hsl(160 25% 10%),
+      inset 0 0 0 9px hsl(42 60% 40%),
+      0 4px 20px rgba(0, 0, 0, 0.3);
+  }
+
+  .dark .mushaf-surah-header {
+    background: linear-gradient(135deg, #0f2e20, #1a4a32);
+    border-color: hsl(42 60% 40%);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  }
+
+  .dark .mushaf-ornament {
+    color: hsl(42 70% 50%);
+  }
+
+  .dark .mushaf-verse-text:hover {
+    background-color: hsl(42 70% 50% / 0.1);
+  }
+
+  .dark .mushaf-verse-text.verse-active {
+    background-color: hsl(42 70% 50% / 0.18);
+  }
 }

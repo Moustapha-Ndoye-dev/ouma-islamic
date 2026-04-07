@@ -29,7 +29,6 @@ export type SocialProvider = (typeof SOCIAL_PROVIDERS)[keyof typeof SOCIAL_PROVI
 // User Roles
 export const USER_ROLES = {
   STUDENT: "student",
-  TEACHER: "teacher",
   ADMIN: "admin",
 } as const;
 

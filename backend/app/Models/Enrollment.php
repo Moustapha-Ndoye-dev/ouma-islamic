@@ -6,25 +6,39 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Enrollment Model
- * 
- * Représente l'inscription d'un étudiant à un cours
- * 
+ * Enrollment — Modèle d'inscription à un cours
+ *
+ * Représente le lien entre un étudiant et un cours.
+ * Cette table de pivot permet de suivre :
+ * - Quand l'étudiant s'est inscrit (enrolled_at)
+ * - Le statut de son inscription (active, completed, cancelled)
+ * - Quand il a terminé le cours (completed_at)
+ *
+ * Cycle de vie d'une inscription :
+ * 1. active    : l'étudiant suit actuellement le cours
+ * 2. completed : l'étudiant a terminé toutes les leçons
+ * 3. cancelled : l'étudiant s'est désinscrit
+ *
+ * Scopes disponibles :
+ * - active()    : inscriptions en cours
+ * - completed() : inscriptions terminées
+ *
  * @property int $id
- * @property int $user_id
- * @property int $course_id
- * @property string $status (active, completed, cancelled)
- * @property \Illuminate\Support\Carbon $enrolled_at
- * @property \Illuminate\Support\Carbon|null $completed_at
+ * @property int $user_id ID de l'étudiant
+ * @property int $course_id ID du cours
+ * @property string $status Statut (active, completed, cancelled)
+ * @property \Illuminate\Support\Carbon $enrolled_at Date d'inscription
+ * @property \Illuminate\Support\Carbon|null $completed_at Date de complétion
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
+ *
+ * @property-read User $user
+ * @property-read Course $course
  */
 class Enrollment extends Model
 {
     /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
+     * Champs modifiables en masse.
      */
     protected $fillable = [
         'user_id',
@@ -35,22 +49,22 @@ class Enrollment extends Model
     ];
 
     /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
+     * Casts automatiques des attributs.
      */
     protected function casts(): array
     {
         return [
-            'enrolled_at' => 'datetime',
+            'enrolled_at'  => 'datetime',
             'completed_at' => 'datetime',
         ];
     }
 
+    // -------------------------------------------------------------------------
+    // Relations
+    // -------------------------------------------------------------------------
+
     /**
-     * Get the user (student) that owns this enrollment.
-     *
-     * @return BelongsTo
+     * Étudiant inscrit.
      */
     public function user(): BelongsTo
     {
@@ -58,20 +72,21 @@ class Enrollment extends Model
     }
 
     /**
-     * Get the course that owns this enrollment.
-     *
-     * @return BelongsTo
+     * Cours concerné par l'inscription.
      */
     public function course(): BelongsTo
     {
         return $this->belongsTo(Course::class);
     }
 
+    // -------------------------------------------------------------------------
+    // Scopes
+    // -------------------------------------------------------------------------
+
     /**
-     * Scope a query to only include active enrollments.
+     * Filtrer les inscriptions actives.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @return \Illuminate\Database\Eloquent\Builder
+     * Utilisation : Enrollment::active()->get()
      */
     public function scopeActive($query)
     {
@@ -79,10 +94,9 @@ class Enrollment extends Model
     }
 
     /**
-     * Scope a query to only include completed enrollments.
+     * Filtrer les inscriptions terminées.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @return \Illuminate\Database\Eloquent\Builder
+     * Utilisation : Enrollment::completed()->get()
      */
     public function scopeCompleted($query)
     {

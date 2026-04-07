@@ -14,7 +14,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AuthPromoSection } from "@/components/auth/AuthPromoSection";
 import { SocialLoginButtons } from "@/components/auth/SocialLoginButtons";
 import { useAuth } from "@/hooks/useAuth";
-import { ROUTES, APP_CONFIG } from "@/config/constants";
+import { APP_CONFIG } from "@/config/constants";
+import { ROUTES } from "@/config/routes";
 
 const Login = () => {
   const [activeTab, setActiveTab] = useState<"login" | "register">("login");
@@ -43,7 +44,11 @@ const Login = () => {
     if (!loginData.email || !loginData.password) {
       return;
     }
-    await login(loginData.email, loginData.password, loginData.rememberMe);
+    try {
+      await login(loginData.email, loginData.password, loginData.rememberMe);
+    } catch (err) {
+      // Erreur déjà gérée par le hook pour l'affichage
+    }
   };
 
   const handleRegister = async (e: React.FormEvent) => {
@@ -57,17 +62,25 @@ const Login = () => {
     if (!registerData.acceptTerms) {
       return;
     }
-    await register({
-      email: registerData.email,
-      password: registerData.password,
-      firstName: registerData.firstName,
-      lastName: registerData.lastName,
-    });
-    setActiveTab("login");
+    try {
+      await register({
+        email: registerData.email,
+        password: registerData.password,
+        firstName: registerData.firstName,
+        lastName: registerData.lastName,
+      });
+      setActiveTab("login");
+    } catch (err) {
+      // Erreur déjà gérée
+    }
   };
 
   const handleSocialLogin = async (provider: "google" | "github") => {
-    await socialLogin(provider);
+    try {
+      await socialLogin(provider);
+    } catch (err) {
+      // Erreur gérée
+    }
   };
 
   return (

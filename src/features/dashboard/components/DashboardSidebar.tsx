@@ -2,25 +2,23 @@ import { NavLink, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
   BookOpen,
-  Calendar,
   BarChart3,
   Settings,
   LogOut,
   Users,
-  GraduationCap,
-  FileText,
   Bell,
-  MessageSquare,
-  Award,
   Menu,
   X,
+  FolderTree,
+  BookMarked,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { UserAvatar } from "@/components/shared/components/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
+import { useAuth } from "@/hooks/useAuth";
 
-type UserRole = "student" | "teacher" | "admin";
+type UserRole = "student" | "admin";
 
 interface SidebarProps {
   role: UserRole;
@@ -30,59 +28,27 @@ interface SidebarProps {
 }
 
 const studentLinks = [
-  { icon: LayoutDashboard, label: "Tableau de bord", path: "/dashboard" },
-  { icon: BookOpen, label: "Mes cours", path: "/dashboard/courses" },
-  { icon: Calendar, label: "Planning", path: "/dashboard/schedule" },
+  { icon: LayoutDashboard, label: "Tableau de bord", path: "/dashboard/student" },
+  { icon: BookMarked, label: "Mes inscriptions", path: "/dashboard/enrollments" },
+  { icon: BookOpen, label: "Explorer", path: "/dashboard/courses" },
   { icon: BarChart3, label: "Progression", path: "/dashboard/progress" },
-  { icon: Award, label: "Certificats", path: "/dashboard/certificates" },
-  { icon: MessageSquare, label: "Messages", path: "/dashboard/messages" },
+  { icon: Settings, label: "Paramètres", path: "/account/settings" },
 ];
-
-const teacherLinks = [
-  { icon: LayoutDashboard, label: "Tableau de bord", path: "/dashboard" },
-  { icon: Users, label: "Mes étudiants", path: "/dashboard/students" },
-  { icon: BookOpen, label: "Mes cours", path: "/dashboard/courses" },
-  { icon: Calendar, label: "Planning", path: "/dashboard/schedule" },
-  { icon: FileText, label: "Évaluations", path: "/dashboard/evaluations" },
-  { icon: MessageSquare, label: "Messages", path: "/dashboard/messages" },
-];
-
-const adminLinks = [
-  { icon: LayoutDashboard, label: "Tableau de bord", path: "/dashboard" },
-  { icon: Users, label: "Utilisateurs", path: "/dashboard/users" },
-  { icon: GraduationCap, label: "Professeurs", path: "/dashboard/teachers" },
-  { icon: BookOpen, label: "Cours", path: "/dashboard/courses" },
-  { icon: BarChart3, label: "Statistiques", path: "/dashboard/stats" },
-  { icon: Bell, label: "Notifications", path: "/dashboard/notifications" },
-  { icon: Settings, label: "Paramètres", path: "/dashboard/settings" },
-];
-
-const getLinksByRole = (role: UserRole) => {
-  switch (role) {
-    case "student":
-      return studentLinks;
-    case "teacher":
-      return teacherLinks;
-    case "admin":
-      return adminLinks;
-  }
-};
 
 const getRoleLabel = (role: UserRole) => {
-  switch (role) {
-    case "student":
-      return "Étudiant";
-    case "teacher":
-      return "Professeur";
-    case "admin":
-      return "Administrateur";
-  }
+  return "Étudiant";
 };
 
 export const DashboardSidebar = ({ role, userName, userEmail, userAvatar }: SidebarProps) => {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const location = useLocation();
-  const links = getLinksByRole(role);
+  const { logout } = useAuth();
+  const links = studentLinks;
+
+  const handleLogout = async () => {
+    await logout();
+    setIsMobileOpen(false);
+  };
 
   const SidebarContent = () => (
     <>
@@ -142,7 +108,11 @@ export const DashboardSidebar = ({ role, userName, userEmail, userAvatar }: Side
 
       {/* Logout */}
       <div className="p-3 border-t border-border">
-        <button className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium w-full transition-all text-muted-foreground hover:bg-destructive/10 hover:text-destructive">
+        <button
+          onClick={handleLogout}
+          type="button"
+          className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium w-full transition-all text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+        >
           <LogOut className="w-5 h-5 flex-shrink-0" />
           <span>Déconnexion</span>
         </button>

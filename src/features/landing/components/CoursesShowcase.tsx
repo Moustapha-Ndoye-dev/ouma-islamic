@@ -112,7 +112,7 @@ const CoursesShowcase = () => {
                 </h3>
                 <p className="text-sm sm:text-base text-muted-foreground mb-4 sm:mb-6 leading-relaxed">
                   {courses[0].description} Ce cours complet vous guidera pas à pas dans l'apprentissage 
-                  de la lecture arabe, avec des exercices pratiques et des récitations audio.
+                  de la lecture arabe, avec des exercices pratiques.
                 </p>
                 
                 <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-3 sm:gap-4 mb-4 sm:mb-6">

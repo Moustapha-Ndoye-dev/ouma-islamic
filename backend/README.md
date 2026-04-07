@@ -1,177 +1,105 @@
-# Backend - Ouma Islamic Academy
+<div align="center">
+  <img src="https://images.unsplash.com/photo-1542816417-0983c9c9ad53?auto=format&fit=crop&q=80&w=1200&h=300" alt="Ouma Islamic API Banner" />
+</div>
 
-Backend Laravel pour la plateforme d'apprentissage du Coran.
+<h1 align="center">🌙 Ouma Islamic Academy (API RESTful Backend)</h1>
 
-## 🚀 Installation
+<p align="center">
+  <img src="https://img.shields.io/badge/Laravel%2012-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel 12" />
+  <img src="https://img.shields.io/badge/PHP%208.2-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP 8.2" />
+  <img src="https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL" />
+  <img src="https://img.shields.io/badge/Sanctum-Security-green?style=for-the-badge&logo=shield" alt="Laravel Sanctum" />
+</p>
 
-### Prérequis
+<p align="center">
+  <strong>L'épine dorsale en lecture seule et gestion des données analytiques d'Ouma Islamic Academy.</strong>
+</p>
 
-- PHP >= 8.2
-- Composer
-- MySQL >= 8.0
-- Node.js & NPM (pour les assets)
+---
 
-### Étapes d'installation
+## 📑 Table des matières
+- [Le Cœur du Système](#-le-cœur-du-système)
+- [Fonctionnalités Exposées (Endpoints)](#-fonctionnalités-exposées-endpoints)
+- [Stack Technique & Sécurité](#-stack-technique--sécurité)
+- [Déploiement Local](#-déploiement-local)
+- [Architecture de la Base de Données](#-architecture-de-la-base-de-données)
 
-1. **Installer les dépendances**
+---
+
+## 🚀 Le Cœur du Système
+
+Le backend **Ouma Islamic API** est un serveur RESTful très performant dont l'accès est minutieusement limité pour répondre aux exigences d'une interface de consultation : il fournit les données structurées des cours coraniques, retient l'état d'évolution des étudiants, et sécurise la vie complète de l'utilisateur.
+
+*(L'API ignore les routes de création superflues en se limitant stricto sensu aux interactions utiles à l'Apprenant).*
+
+---
+
+## ✨ Fonctionnalités Exposées (Endpoints)
+
+- **Gestion Sanctum** : Protection absolue des flux de connexion (`/login`, `/register`, `/logout`).
+- **Suivi de Tracé** : Chaque fois que l'utilisateur complète une section (Coran ou Leçons), ce backend sauvegarde précieusement son pourcentage et l'historise de manière inaltérable grâce au concept des "Progress Services".
+- **Notifications Engine** : Gestion d'alertes via interface Base de Données afin de notifier les utilisateurs (ex: nouvelles étapes débloquées).
+- **Contrôleurs Purgés** : Les accès et codes sources permettant l'altération majeure (CRUD créatif) ont été limités sur cette API publique afin de garantir la sérénité des contenus (Lecture et Progression Seules).
+
+---
+
+## 🛠 Stack Technique & Sécurité
+
+- **Logique Métier** : MVC pattern imposé par le standard Laravel. Utilisation intensive des FormRequests afin d'empêcher les failles (Injection / XSS).
+- **Authentification** : Gestion des tokens "Stateful" & "Stateless" via `Laravel Sanctum`.
+- **Ressources API** : Transformations poussées (`JsonResources`) afin de formater précisément le JSON fourni à la couche front-end (React).
+- **Politiques de Gate (Policies)** : Protègent silencieusement les mutations des données (Seul un étudiant lié à ses inscriptions).
+
+---
+
+## 🖥 Déploiement Local
+
+### 1️⃣ Installation
+Naviguez vers le dossier backend puis effectuez l'installation des dépendances PHP :
 ```bash
 composer install
 ```
 
-2. **Configurer l'environnement**
+### 2️⃣ Configuration
+Préparez votre environnement local (`.env`) en paramétrant l'URL locale à envoyer et validez de configurer la DB :
 ```bash
 cp .env.example .env
 php artisan key:generate
 ```
 
-3. **Configurer la base de données**
-
-Éditer `.env`:
+Assurez-vous d'éditer votre base de données dans `.env` :
 ```env
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
-DB_DATABASE=ouma
+DB_DATABASE=votre_db
 DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-4. **Créer la base de données**
+### 3️⃣ Base de Données
+Formatez vos schémas et intégrez les données par défaut de l'Académie Coranique (Cours, Sourates) :
 ```bash
-php create_database.php
+php artisan migrate --seed
 ```
 
-5. **Exécuter les migrations**
-```bash
-php artisan migrate
-```
-
-6. **Démarrer le serveur**
+### 4️⃣ Lancer le Serveur
+Pour alimenter l'appli React, l'hôte devra être démarré localement :
 ```bash
 php artisan serve
 ```
 
-L'API sera accessible sur `http://localhost:8000/api/v1`
+---
 
-## 📁 Structure du projet
+## 🗄 Architecture de la Base de Données
 
-```
-backend/
-├── app/
-│   ├── Http/
-│   │   ├── Controllers/Api/    # Contrôleurs API
-│   │   ├── Requests/           # Validation des requêtes
-│   │   └── Resources/          # Transformation des réponses
-│   ├── Models/                 # Modèles Eloquent
-│   └── Services/               # Services métier
-├── database/
-│   └── migrations/             # Migrations
-├── routes/
-│   └── api.php                 # Routes API
-└── config/                      # Configuration
-```
+Le système maintient son efficacité au travers de plusieurs tables interconnectées clés :
+- `users` : Centralise tous les paramètres des inscrits.
+- `courses` & `lessons` : Les programmes hiérarchiques.
+- `enrollments` : Le pivot de l'accès aux cours.
+- `quran_verse_progress` & `lesson_progress` : Tables de statistiques sur la réussite avec timestamps précis.
 
-## 🔐 Authentification
-
-L'API utilise **Laravel Sanctum** pour l'authentification par token.
-
-### Inscription
-```bash
-POST /api/v1/register
-```
-
-### Connexion
-```bash
-POST /api/v1/login
-```
-
-### Utilisation du token
-Ajouter dans les en-têtes:
-```
-Authorization: Bearer {token}
-```
-
-## 📚 Documentation
-
-- **[API Documentation](API_DOCUMENTATION.md)** - Documentation complète de l'API
-- **[Backend Architecture](BACKEND_ARCHITECTURE.md)** - Architecture et principes
-- **[Database Modeling](DATABASE_MODELING.md)** - Modélisation de la base de données
-- **[UML Diagrams](UML_DIAGRAM.md)** - Diagrammes UML
-
-## 🎯 Fonctionnalités
-
-### ✅ Implémenté
-
-- ✅ Authentification (Register, Login, Logout)
-- ✅ Gestion des utilisateurs (CRUD)
-- ✅ Gestion des catégories
-- ✅ Gestion des cours (CRUD)
-- ✅ Gestion des leçons (CRUD)
-- ✅ Inscriptions aux cours
-- ✅ Validation des données (Form Requests)
-- ✅ Transformation des réponses (API Resources)
-- ✅ Service de progression des leçons
-- ✅ Routes API RESTful
-- ✅ Documentation complète
-
-### 🔄 À venir
-
-- [ ] Gestion des versets coraniques
-- [ ] Système de progression détaillé
-- [ ] Gestion des abonnements
-- [ ] Notifications
-- [ ] Tests unitaires et d'intégration
-- [ ] Cache et optimisation
-- [ ] Upload de fichiers (images, vidéos)
-
-## 🛠️ Technologies
-
-- **Laravel 11** - Framework PHP
-- **Laravel Sanctum** - Authentification API
-- **MySQL** - Base de données
-- **Eloquent ORM** - ORM Laravel
-
-## 📝 Rôles
-
-- **Student** - Étudiant (peut s'inscrire aux cours)
-- **Teacher** - Professeur (peut créer et gérer des cours)
-- **Admin** - Administrateur (accès complet)
-
-## 🔒 Sécurité
-
-- Validation stricte des entrées
-- Authentification par token
-- Autorisation basée sur les rôles
-- Hachage des mots de passe (Bcrypt)
-- Protection CSRF (désactivée pour API)
-
-## 📊 Base de données
-
-Base de données: `ouma`
-
-**Tables principales**:
-- `users` - Utilisateurs
-- `categories` - Catégories
-- `courses` - Cours
-- `lessons` - Leçons
-- `verses` - Versets
-- `enrollments` - Inscriptions
-- `lesson_progress` - Progression
-- `subscriptions` - Abonnements
-
-## 🚦 Codes de statut HTTP
-
-- `200` - Succès
-- `201` - Créé
-- `403` - Non autorisé
-- `404` - Non trouvé
-- `422` - Erreur de validation
-- `500` - Erreur serveur
-
-## 📞 Support
-
-Pour toute question ou problème, consultez la documentation ou créez une issue.
-
-## 📄 Licence
-
-Propriétaire - Ouma Islamic Academy
+<br>
+<p align="center">
+  <i>Moteur sécurisé d'Ouma Islamic Academy - « Bismillāhi r-Raḥmāni r-Raḥīm »</i>
+</p>

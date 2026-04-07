@@ -2,20 +2,27 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Http\Requests\Traits\FailsWithJsonResponse;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Validation\Rule;
 
 /**
- * RegisterRequest
- * 
- * Validation des données d'inscription
+ * RegisterRequest — Validation des données d'inscription
+ *
+ * Valide les champs requis pour créer un nouveau compte utilisateur.
+ *
+ * Champs validés :
+ * - first_name, last_name : requis, max 255 caractères
+ * - email : requis, unique, format email valide
+ * - password : requis, min 8 caractères, doit être confirmé (password_confirmation)
+ * - role : optionnel, défaut 'student' (voir AuthController)
  */
 class RegisterRequest extends FormRequest
 {
+    use FailsWithJsonResponse;
+
     /**
-     * Determine if the user is authorized to make this request.
+     * Toujours autorisé (route publique).
      */
     public function authorize(): bool
     {
@@ -23,56 +30,33 @@ class RegisterRequest extends FormRequest
     }
 
     /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * Règles de validation.
      */
     public function rules(): array
     {
         return [
             'first_name' => ['required', 'string', 'max:255'],
-            'last_name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'role' => ['nullable', 'string', Rule::in(['student', 'teacher', 'admin'])],
+            'last_name'  => ['required', 'string', 'max:255'],
+            'email'      => ['required', 'email', 'max:255', 'unique:users,email'],
+            'password'   => ['required', 'string', 'min:8', 'confirmed'],
+            'role'       => ['nullable', 'string', Rule::in(['student', 'admin'])],
         ];
     }
 
     /**
-     * Get custom messages for validator errors.
-     *
-     * @return array<string, string>
+     * Messages d'erreur personnalisés en français.
      */
     public function messages(): array
     {
         return [
-            'first_name.required' => 'Le prénom est requis.',
-            'last_name.required' => 'Le nom est requis.',
-            'email.required' => 'L\'adresse email est requise.',
-            'email.email' => 'L\'adresse email doit être valide.',
-            'email.unique' => 'Cette adresse email est déjà utilisée.',
-            'password.required' => 'Le mot de passe est requis.',
-            'password.min' => 'Le mot de passe doit contenir au moins 8 caractères.',
-            'password.confirmed' => 'La confirmation du mot de passe ne correspond pas.',
+            'first_name.required'  => 'Le prénom est requis.',
+            'last_name.required'   => 'Le nom est requis.',
+            'email.required'       => 'L\'adresse email est requise.',
+            'email.email'          => 'L\'adresse email doit être valide.',
+            'email.unique'         => 'Cette adresse email est déjà utilisée.',
+            'password.required'    => 'Le mot de passe est requis.',
+            'password.min'         => 'Le mot de passe doit contenir au moins 8 caractères.',
+            'password.confirmed'   => 'La confirmation du mot de passe ne correspond pas.',
         ];
-    }
-
-    /**
-     * Handle a failed validation attempt.
-     *
-     * @param  \Illuminate\Contracts\Validation\Validator  $validator
-     * @return void
-     *
-     * @throws \Illuminate\Http\Exceptions\HttpResponseException
-     */
-    protected function failedValidation(Validator $validator)
-    {
-        throw new HttpResponseException(
-            response()->json([
-                'success' => false,
-                'message' => 'Erreur de validation.',
-                'errors' => $validator->errors(),
-            ], 422)
-        );
     }
 }

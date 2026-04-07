@@ -6,62 +6,70 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Resources\UserResource;
+use App\Http\Traits\ApiResponseTrait;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
 /**
- * AuthController
- * 
- * Gestion de l'authentification (login, register, logout)
+ * AuthController - Authentification via Laravel Sanctum.
+ *
+ * Responsabilites :
+ * - Inscription (register) : cree un compte et retourne un token
+ * - Connexion (login) : verifie les identifiants et retourne un token
+ * - Deconnexion (logout) : revoque le token courant
+ * - Profil (me) : retourne l'utilisateur authentifie
  */
 class AuthController extends Controller
 {
+    use ApiResponseTrait;
+
     /**
-     * Register a new user.
+     * Inscrire un nouvel utilisateur.
      *
-     * @param RegisterRequest $request
-     * @return JsonResponse
+     * Algorithme :
+     * 1. Valider les donnees via RegisterRequest
+     * 2. Creer l'utilisateur avec mot de passe hashe (bcrypt)
+     * 3. Generer un token Sanctum pour connexion immediate
+     * 4. Retourner l'utilisateur et le token
+     *
+     * @param  RegisterRequest $request
+     * @return JsonResponse  201
      */
     public function register(RegisterRequest $request): JsonResponse
     {
-        try {
-            $user = User::create([
-                'first_name' => $request->first_name,
-                'last_name' => $request->last_name,
-                'email' => $request->email,
-                'password' => Hash::make($request->password),
-                'role' => $request->role ?? 'student',
-                'is_active' => true,
-            ]);
+        $user = User::create([
+            'first_name' => $request->first_name,
+            'last_name'  => $request->last_name,
+            'email'      => $request->email,
+            'password'   => Hash::make($request->password),
+            'role'       => $request->role ?? 'student',
+            'is_active'  => true,
+        ]);
 
-            $token = $user->createToken('auth_token')->plainTextToken;
+        $token = $user->createToken('auth_token')->plainTextToken;
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Inscription réussie.',
-                'data' => [
-                    'user' => new UserResource($user),
-                    'token' => $token,
-                    'token_type' => 'Bearer',
-                ],
-            ], 201);
-        } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Erreur lors de l\'inscription.',
-                'error' => $e->getMessage(),
-            ], 500);
-        }
+        return $this->success([
+            'user'       => new UserResource($user),
+            'token'      => $token,
+            'token_type' => 'Bearer',
+        ], 'Inscription reussie.', 201);
     }
 
     /**
-     * Login user.
+     * Connecter un utilisateur existant.
      *
-     * @param LoginRequest $request
+     * Algorithme :
+     * 1. Chercher l'utilisateur par email
+     * 2. Verifier le mot de passe avec Hash::check (bcrypt compare)
+     *    Si incorrect : lever une ValidationException
+     * 3. Verifier que le compte est actif (is_active = true)
+     *    Si inactif : retourner 403
+     * 4. Generer un nouveau token Sanctum et le retourner
+     *
+     * @param  LoginRequest $request
      * @return JsonResponse
      * @throws ValidationException
      */
@@ -76,52 +84,42 @@ class AuthController extends Controller
         }
 
         if (!$user->is_active) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Votre compte a été désactivé.',
-            ], 403);
+            return $this->error('Votre compte a ete desactive.', 403);
         }
 
         $token = $user->createToken('auth_token')->plainTextToken;
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Connexion réussie.',
-            'data' => [
-                'user' => new UserResource($user),
-                'token' => $token,
-                'token_type' => 'Bearer',
-            ],
-        ]);
+        return $this->success([
+            'user'       => new UserResource($user),
+            'token'      => $token,
+            'token_type' => 'Bearer',
+        ], 'Connexion reussie.');
     }
 
     /**
-     * Logout user.
+     * Deconnecter l'utilisateur actuel.
      *
-     * @param Request $request
+     * Supprime uniquement le token utilise pour cette requete
+     * (pas les autres tokens : multi-appareils possible).
+     *
+     * @param  Request $request
      * @return JsonResponse
      */
     public function logout(Request $request): JsonResponse
     {
         $request->user()->currentAccessToken()->delete();
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Déconnexion réussie.',
-        ]);
+        return $this->success(null, 'Deconnexion reussie.');
     }
 
     /**
-     * Get authenticated user.
+     * Recuperer le profil de l'utilisateur connecte.
      *
-     * @param Request $request
+     * @param  Request $request
      * @return JsonResponse
      */
     public function me(Request $request): JsonResponse
     {
-        return response()->json([
-            'success' => true,
-            'data' => new UserResource($request->user()),
-        ]);
+        return $this->success(new UserResource($request->user()));
     }
 }

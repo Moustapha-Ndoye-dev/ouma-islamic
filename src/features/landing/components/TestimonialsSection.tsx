@@ -39,7 +39,7 @@ const testimonials: Testimonial[] = [
     name: "Khadija Ouédraogo",
     role: "Étudiante depuis 6 mois",
     avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop&crop=face",
-    content: "Le cours de Tajwid m'a permis de corriger des erreurs que je faisais depuis des années. La qualité audio des récitations est exceptionnelle.",
+    content: "Le cours de Tajwid m'a permis de corriger des erreurs que je faisais depuis des années. La qualité des récitations est exceptionnelle.",
     rating: 5,
     country: "🇨🇮 Côte d'Ivoire",
   },

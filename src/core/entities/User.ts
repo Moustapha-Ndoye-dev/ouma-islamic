@@ -3,7 +3,7 @@
  * Represents a user in the system
  */
 
-export type UserRole = "student" | "teacher" | "admin";
+export type UserRole = "student" | "admin";
 
 export interface User {
   id: string;
@@ -14,6 +14,7 @@ export interface User {
   avatar?: string;
   createdAt: Date;
   isActive: boolean;
+  verses_per_session?: number;
 }
 
 export const createUser = (data: Omit<User, "id" | "createdAt" | "isActive">): User => {

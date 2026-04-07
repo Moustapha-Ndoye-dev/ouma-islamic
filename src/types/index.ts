@@ -46,10 +46,13 @@ export interface AuthResponse {
 export type CourseLevel = (typeof COURSE_LEVELS)[keyof typeof COURSE_LEVELS];
 
 export interface Verse {
-  id: string;
+  id: number;
+  lesson_id: number;
   arabic: string;
-  translation: string;
-  audioUrl?: string;
+  translation?: string;
+  audio_url?: string;
+  verse_number?: number;
+  order: number;
 }
 
 export interface Lesson {
@@ -59,7 +62,6 @@ export interface Lesson {
   description: string;
   duration: string;
   videoUrl?: string;
-  audioUrl?: string;
   content?: string;
   verses?: Verse[];
   order: number;
@@ -96,12 +98,34 @@ export interface DashboardStats {
 }
 
 export interface Progress {
-  lessonId: string;
-  courseId: string;
-  userId: string;
-  completed: boolean;
-  completedAt?: Date;
-  progressPercentage: number;
+  id: number;
+  lesson_id: number;
+  course_id: number;
+  user_id: number;
+  is_completed: boolean;
+  progress_percentage: number;
+  started_at?: string;
+  completed_at?: string;
+}
+
+export interface Category {
+  id: number;
+  name: string;
+  slug: string;
+  description?: string;
+  icon?: string;
+  order: number;
+  is_active: boolean;
+  courses_count?: number;
+}
+
+export interface Enrollment {
+  id: number;
+  user_id: number;
+  course_id: number;
+  status: "active" | "completed" | "cancelled";
+  enrolled_at: string;
+  completed_at?: string;
 }
 
 // API Response Types

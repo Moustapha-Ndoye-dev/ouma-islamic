@@ -3,195 +3,288 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Enrollment\StoreEnrollmentRequest;
+use App\Http\Requests\Enrollment\UpdateEnrollmentRequest;
 use App\Http\Resources\EnrollmentResource;
+use App\Http\Traits\ApiResponseTrait;
+use App\Models\Category;
 use App\Models\Course;
 use App\Models\Enrollment;
+use App\Models\Surah;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 /**
- * EnrollmentController
- * 
- * Gestion des inscriptions aux cours
+ * EnrollmentController — Gestion des inscriptions aux cours.
+ *
+ * Responsabilités :
+ * - Inscrire un étudiant à un cours existant (via course_id)
+ * - Inscrire un étudiant à une sourate (crée le cours automatiquement si inexistant)
+ * - Lister / afficher / modifier / annuler des inscriptions
+ *
+ * Règles d'accès (via EnrollmentPolicy pour show/update/destroy) :
+ * - store  : étudiants uniquement
+ * - index  : étudiants (leurs propres inscriptions) / admin+teacher (toutes)
+ * - show   : propriétaire ou admin
+ * - update : admin uniquement
+ * - destroy: propriétaire ou admin
  */
 class EnrollmentController extends Controller
 {
+    use ApiResponseTrait;
+
     /**
-     * Display a listing of enrollments.
+     * Lister les inscriptions avec filtres.
      *
-     * @param Request $request
+     * Algorithme :
+     * 1. Si l'utilisateur est étudiant → filtrer automatiquement par son user_id
+     *    (un étudiant ne voit jamais les inscriptions des autres)
+     * 2. Sinon (admin/teacher), appliquer les filtres optionnels :
+     *    - user_id  → inscriptions d'un étudiant spécifique
+     *    - course_id → inscriptions à un cours spécifique
+     *    - status   → filtrer par statut (active, completed, cancelled)
+     * 3. Retourner la collection avec les relations user et course chargées
+     *
+     * @param  Request $request
      * @return JsonResponse
      */
     public function index(Request $request): JsonResponse
     {
+        $user  = $request->user();
         $query = Enrollment::with(['user', 'course']);
 
-        // Filter by user (for students, show only their enrollments)
-        if ($request->user()->isStudent()) {
-            $query->where('user_id', $request->user()->id);
-        } elseif ($request->has('user_id')) {
+        if ($user->isStudent()) {
+            $query->where('user_id', $user->id);
+        } elseif ($request->filled('user_id')) {
             $query->where('user_id', $request->user_id);
         }
 
-        // Filter by course
-        if ($request->has('course_id')) {
+        if ($request->filled('course_id')) {
             $query->where('course_id', $request->course_id);
         }
 
-        // Filter by status
-        if ($request->has('status')) {
+        if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
-        $enrollments = $query->get();
-
-        return response()->json([
-            'success' => true,
-            'data' => EnrollmentResource::collection($enrollments),
-        ]);
+        return $this->success(EnrollmentResource::collection($query->get()));
     }
 
     /**
-     * Enroll in a course.
+     * Inscrire un étudiant à un cours.
      *
-     * @param Request $request
-     * @param Course $course
-     * @return JsonResponse
+     * Algorithme :
+     * 1. Vérifier que l'utilisateur est un étudiant (seul rôle autorisé)
+     * 2. Résoudre le cours cible :
+     *    a. Si un objet Course est fourni via la route → l'utiliser directement
+     *    b. Sinon, si surah_id est dans le body → trouver ou créer le cours Coran
+     *    c. Sinon → erreur 404
+     * 3. Vérifier que le cours est publié
+     * 4. Vérifier que l'étudiant n'est pas déjà inscrit (unicité user_id + course_id)
+     * 5. Créer l'inscription avec statut « active » et date d'inscription
+     * 6. Incrémenter le compteur students_count du cours
+     * 7. Retourner l'inscription créée
+     *
+     * @param  StoreEnrollmentRequest $request
+     * @param  Course|null            $course  Fourni via route model binding (optionnel)
+     * @return JsonResponse  201 si OK, 403/404/409 si erreur métier
      */
-    public function store(Request $request, Course $course): JsonResponse
+    public function store(StoreEnrollmentRequest $request, ?Course $course = null): JsonResponse
     {
-        // Only students can enroll
-        if (!$request->user()->isStudent()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Seuls les étudiants peuvent s\'inscrire à un cours.',
-            ], 403);
-        }
+        $user = $request->user();
+        $course = $this->resolveCourse($request, $course);
 
-        // Check if already enrolled
-        $existingEnrollment = Enrollment::where('user_id', $request->user()->id)
-            ->where('course_id', $course->id)
-            ->first();
+        $this->ensureCanEnroll($user, $course);
 
-        if ($existingEnrollment) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Vous êtes déjà inscrit à ce cours.',
-            ], 409);
-        }
+        $enrollment = Enrollment::create([
+            'user_id'     => $user->id,
+            'course_id'   => $course->id,
+            'status'      => 'active',
+            'enrolled_at' => now(),
+        ]);
 
-        try {
-            $enrollment = Enrollment::create([
-                'user_id' => $request->user()->id,
-                'course_id' => $course->id,
-                'status' => 'active',
-                'enrolled_at' => now(),
-            ]);
+        $course->increment('students_count');
+        $enrollment->load(['user', 'course']);
 
-            // Update course students count
-            $course->increment('students_count');
-
-            $enrollment->load(['user', 'course']);
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Inscription au cours réussie.',
-                'data' => new EnrollmentResource($enrollment),
-            ], 201);
-        } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Erreur lors de l\'inscription au cours.',
-                'error' => $e->getMessage(),
-            ], 500);
-        }
+        return $this->success(new EnrollmentResource($enrollment), 'Inscription au cours réussie.', 201);
     }
 
     /**
-     * Display the specified enrollment.
+     * Vérifier toutes les conditions d'inscription. Lance une exception HTTP en cas d'échec.
+     */
+    private function ensureCanEnroll(User $user, ?Course $course): void
+    {
+        abort_unless($user->isStudent(), 403, "Seuls les étudiants peuvent s'inscrire à un cours.");
+        abort_unless($course !== null, 404, 'Cours non trouvé.');
+        abort_unless($course->is_published, 404, "Ce cours n'est pas encore disponible.");
+        abort_unless(!$this->isAlreadyEnrolled($user->id, $course->id), 409, 'Vous êtes déjà inscrit à ce cours.');
+    }
+
+    /**
+     * Afficher une inscription.
      *
-     * @param Enrollment $enrollment
+     * @param  Enrollment $enrollment
      * @return JsonResponse
      */
     public function show(Enrollment $enrollment): JsonResponse
     {
-        $enrollment->load(['user', 'course']);
+        $this->authorize('view', $enrollment);
 
-        return response()->json([
-            'success' => true,
-            'data' => new EnrollmentResource($enrollment),
-        ]);
+        return $this->success(new EnrollmentResource($enrollment->load(['user', 'course'])));
     }
 
     /**
-     * Update enrollment status.
+     * Mettre à jour le statut d'une inscription.
      *
-     * @param Request $request
-     * @param Enrollment $enrollment
+     * Algorithme :
+     * 1. Vérifier les droits via EnrollmentPolicy (admin requis)
+     * 2. Si le nouveau statut est « completed » → enregistrer la date de complétion
+     *    Sinon → mettre completed_at à null
+     *
+     * @param  UpdateEnrollmentRequest $request
+     * @param  Enrollment              $enrollment
      * @return JsonResponse
      */
-    public function update(Request $request, Enrollment $enrollment): JsonResponse
+    public function update(UpdateEnrollmentRequest $request, Enrollment $enrollment): JsonResponse
     {
-        $request->validate([
-            'status' => 'required|in:active,completed,cancelled',
+        $this->authorize('update', $enrollment);
+
+        $status = $request->validated()['status'];
+
+        $enrollment->update([
+            'status'       => $status,
+            'completed_at' => $status === 'completed' ? now() : null,
         ]);
 
-        try {
-            $enrollment->update([
-                'status' => $request->status,
-                'completed_at' => $request->status === 'completed' ? now() : null,
-            ]);
-
-            $enrollment->load(['user', 'course']);
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Statut de l\'inscription mis à jour.',
-                'data' => new EnrollmentResource($enrollment),
-            ]);
-        } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Erreur lors de la mise à jour de l\'inscription.',
-                'error' => $e->getMessage(),
-            ], 500);
-        }
+        return $this->success(
+            new EnrollmentResource($enrollment->load(['user', 'course'])),
+            "Statut de l'inscription mis à jour."
+        );
     }
 
     /**
-     * Cancel enrollment.
+     * Annuler (supprimer) une inscription.
      *
-     * @param Request $request
-     * @param Enrollment $enrollment
+     * Algorithme :
+     * 1. Vérifier les droits via EnrollmentPolicy (propriétaire ou admin)
+     * 2. Décrémenter le compteur students_count du cours associé
+     * 3. Supprimer l'enregistrement d'inscription
+     *
+     * @param  Request    $request
+     * @param  Enrollment $enrollment
      * @return JsonResponse
      */
     public function destroy(Request $request, Enrollment $enrollment): JsonResponse
     {
-        // Check if user owns the enrollment or is admin
-        if ($enrollment->user_id !== $request->user()->id && !$request->user()->isAdmin()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Vous n\'êtes pas autorisé à annuler cette inscription.',
-            ], 403);
+        $this->authorize('delete', $enrollment);
+
+        $enrollment->course->decrement('students_count');
+        $enrollment->delete();
+
+        return $this->success(null, 'Inscription annulée avec succès.');
+    }
+
+    // -------------------------------------------------------------------------
+    // Méthodes privées
+    // -------------------------------------------------------------------------
+
+    /**
+     * Résoudre le cours cible pour l'inscription.
+     *
+     * @param  StoreEnrollmentRequest $request
+     * @param  Course|null            $course
+     * @return Course|null
+     */
+    private function resolveCourse(StoreEnrollmentRequest $request, ?Course $course): ?Course
+    {
+        if ($course) {
+            return $course;
         }
 
-        try {
-            $course = $enrollment->course;
-            $enrollment->delete();
-
-            // Update course students count
-            $course->decrement('students_count');
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Inscription annulée avec succès.',
-            ]);
-        } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Erreur lors de l\'annulation de l\'inscription.',
-                'error' => $e->getMessage(),
-            ], 500);
+        if ($request->filled('surah_id')) {
+            return $this->findOrCreateCourseForSurah(
+                $request->surah_id,
+                $request->user()->id
+            );
         }
+
+        return null;
+    }
+
+    /**
+     * Vérifier si un utilisateur est déjà inscrit à un cours.
+     *
+     * @param  int $userId
+     * @param  int $courseId
+     * @return bool
+     */
+    private function isAlreadyEnrolled(int $userId, int $courseId): bool
+    {
+        return Enrollment::where('user_id', $userId)
+            ->where('course_id', $courseId)
+            ->exists();
+    }
+
+    /**
+     * Trouver ou créer un cours pour une sourate donnée.
+     *
+     * Algorithme :
+     * 1. Chercher un cours existant lié à cette surah_id
+     *    → Si trouvé, le retourner directement
+     * 2. Charger la sourate et la catégorie « Al Quran » / « Apprentissage du Coran »
+     *    → Si l'un des deux est introuvable, retourner null
+     * 3. Construire la description en français à partir des métadonnées de la sourate
+     * 4. Trouver un instructeur (admin de préférence, sinon l'utilisateur courant)
+     * 5. Créer le cours avec les valeurs par défaut et le retourner
+     *
+     * @param  int $surahId
+     * @param  int $fallbackInstructorId
+     * @return Course|null
+     */
+    private function findOrCreateCourseForSurah(int $surahId, int $fallbackInstructorId): ?Course
+    {
+        $existing = Course::where('surah_id', $surahId)->first();
+        if ($existing) {
+            return $existing;
+        }
+
+        $surah = Surah::find($surahId);
+        $category = Category::where('slug', 'al-quran')
+            ->orWhere('slug', 'apprentissage-du-coran')
+            ->orWhere('name', 'Al Quran')
+            ->orWhere('name', 'Apprentissage du Coran')
+            ->first();
+
+        if (!$surah || !$category) {
+            return null;
+        }
+
+        $surahType  = $surah->type === 'meccan' ? 'mecquoise' : 'médinoise';
+        $versesWord = $surah->total_verses > 1 ? 'versets' : 'verset';
+        $description = sprintf(
+            'Apprenez et mémorisez la sourate %s (%s). Cette sourate %s contient %d %s.',
+            $surah->transliteration,
+            $surah->translation,
+            $surahType,
+            $surah->total_verses,
+            $versesWord
+        );
+
+        $instructorId = User::where('role', 'admin')->value('id') ?? $fallbackInstructorId;
+
+        return Course::create([
+            'title'         => "Sourate {$surah->number}: {$surah->transliteration}",
+            'slug'          => Str::slug("sourate-{$surah->number}-{$surah->transliteration}"),
+            'description'   => $description,
+            'category_id'   => $category->id,
+            'instructor_id' => $instructorId,
+            'surah_id'      => $surah->id,
+            'level'         => 'Débutant',
+            'lessons_count' => 0,
+            'is_published'  => true,
+            'featured'      => false,
+        ]);
     }
 }

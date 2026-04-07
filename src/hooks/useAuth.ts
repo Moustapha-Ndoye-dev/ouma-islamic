@@ -10,6 +10,7 @@ import { RegisterUseCase } from "@/use-cases/auth/register.use-case";
 import { ApiAuthService } from "@/services/api.auth.service";
 import { ROUTES } from "@/config/routes";
 import { STORAGE_KEYS } from "@/config/constants";
+import { quranService } from "@/services/quran.service";
 
 // Create services (singleton pattern) - Using API service
 const authService = new ApiAuthService();
@@ -35,9 +36,14 @@ export const useAuth = () => {
         localStorage.setItem(STORAGE_KEYS.REMEMBER_ME, "true");
       }
       
-      navigate(ROUTES.STUDENT_DASHBOARD);
+      if (!quranService.hasCompletedAssessment()) {
+        navigate(ROUTES.QURAN_ASSESSMENT);
+      } else {
+        navigate(ROUTES.STUDENT_DASHBOARD);
+      }
     } catch (err: any) {
       setError(err.message || "Connexion échouée");
+      throw err;
     } finally {
       setLoading(false);
     }
@@ -62,6 +68,7 @@ export const useAuth = () => {
       navigate(ROUTES.LOGIN);
     } catch (err: any) {
       setError(err.message || "Inscription échouée");
+      throw err;
     } finally {
       setLoading(false);
     }
@@ -74,9 +81,15 @@ export const useAuth = () => {
       // TODO: Implement social login use case
       console.log(`Login with ${provider}`);
       await new Promise((resolve) => setTimeout(resolve, 1500));
-      navigate(ROUTES.STUDENT_DASHBOARD);
+      
+      if (!quranService.hasCompletedAssessment()) {
+        navigate(ROUTES.QURAN_ASSESSMENT);
+      } else {
+        navigate(ROUTES.STUDENT_DASHBOARD);
+      }
     } catch (err: any) {
       setError(err.message || "Connexion sociale échouée");
+      throw err;
     } finally {
       setLoading(false);
     }

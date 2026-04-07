@@ -19,6 +19,7 @@ interface ApiUser {
   email_verified_at?: string | null;
   created_at?: string;
   updated_at?: string;
+  verses_per_session?: number;
 }
 
 interface LoginApiResponse {
@@ -48,13 +49,19 @@ export class ApiAuthService implements AuthService {
       const { user: apiUser, token } = response.data;
 
       // Transform API user to domain user
-      const user = createUser({
-        id: String(apiUser.id),
+      const userData = createUser({
         email: apiUser.email,
         firstName: apiUser.first_name,
         lastName: apiUser.last_name,
         role: apiUser.role as UserRole,
       });
+
+      // Override the generated ID with the API ID
+      const user: User = {
+        ...userData,
+        id: String(apiUser.id),
+        verses_per_session: apiUser.verses_per_session,
+      };
 
       return {
         user,
@@ -63,8 +70,9 @@ export class ApiAuthService implements AuthService {
           refreshToken: "", // Laravel Sanctum doesn't use refresh tokens by default
         },
       };
-    } catch (error: any) {
-      throw new Error(error.message || "Invalid credentials");
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "Invalid credentials";
+      throw new Error(message);
     }
   }
 
@@ -73,17 +81,19 @@ export class ApiAuthService implements AuthService {
     password: string;
     firstName: string;
     lastName: string;
-    role: string;
+    role?: string;
   }): Promise<{ user: User; token: AuthToken }> {
     try {
-      const response = await apiClient.post<RegisterApiResponse>("/register", {
+      const payload = {
         first_name: data.firstName,
         last_name: data.lastName,
         email: data.email,
         password: data.password,
         password_confirmation: data.password,
         role: data.role || "student",
-      });
+      };
+
+      const response = await apiClient.post<RegisterApiResponse>("/register", payload);
 
       if (!response.data) {
         throw new Error(response.message || "Registration failed");
@@ -92,13 +102,19 @@ export class ApiAuthService implements AuthService {
       const { user: apiUser, token } = response.data;
 
       // Transform API user to domain user
-      const user = createUser({
-        id: String(apiUser.id),
+      const userData = createUser({
         email: apiUser.email,
         firstName: apiUser.first_name,
         lastName: apiUser.last_name,
         role: apiUser.role as UserRole,
       });
+
+      // Override the generated ID with the API ID
+      const user: User = {
+        ...userData,
+        id: String(apiUser.id),
+        verses_per_session: apiUser.verses_per_session,
+      };
 
       return {
         user,
@@ -107,8 +123,8 @@ export class ApiAuthService implements AuthService {
           refreshToken: "",
         },
       };
-    } catch (error: any) {
-      const message = error.message || "Registration failed";
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "Registration failed";
       throw new Error(message);
     }
   }
@@ -124,7 +140,7 @@ export class ApiAuthService implements AuthService {
       return {
         userId: String(response.data.id),
       };
-    } catch (error: any) {
+    } catch (error: unknown) {
       throw new Error("Invalid token");
     }
   }

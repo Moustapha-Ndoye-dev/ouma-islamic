@@ -7,7 +7,10 @@ export const ROUTES = {
   // Public Routes
   HOME: "/",
   COURSES: "/courses",
+  QURAN_COURSES: "/quran/courses",
+  QURAN_ASSESSMENT: "/quran/assessment",
   COURSE_DETAIL: (id: string) => `/course/${id}`,
+  QURAN_COURSE_DETAIL: (surahId: string) => `/course/quran/${surahId}`,
   LESSON_DETAIL: (courseId: string, lessonId: string) => `/course/${courseId}/lesson/${lessonId}`,
 
   // Auth Routes
@@ -21,19 +24,9 @@ export const ROUTES = {
   STUDENT_COURSES: "/dashboard/courses",
   STUDENT_PROGRESS: "/dashboard/progress",
 
-  // Teacher Routes
-  TEACHER_DASHBOARD: "/dashboard/teacher",
-  TEACHER_COURSES: "/teacher/courses",
-  TEACHER_COURSE_NEW: "/teacher/courses/new",
-  TEACHER_COURSE_EDIT: (id: string) => `/teacher/courses/${id}/edit`,
-  TEACHER_STUDENTS: "/teacher/students",
-
-  // Admin Routes
-  ADMIN_DASHBOARD: "/dashboard/admin",
-  ADMIN_USERS: "/admin/users",
-  ADMIN_COURSES: "/admin/courses",
-  ADMIN_COURSE_NEW: "/admin/courses/new",
-  ADMIN_COURSE_EDIT: (id: string) => `/admin/courses/${id}/edit`,
+  // Student Routes - Additional
+  STUDENT_ENROLLMENTS: "/dashboard/enrollments",
+  STUDENT_SETTINGS: "/account/settings",
 
   // Legal Routes
   TERMS: "/terms",

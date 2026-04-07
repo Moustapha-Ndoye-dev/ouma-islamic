@@ -16,7 +16,6 @@ return new class extends Migration
             $table->foreignId('lesson_id')->constrained('lessons')->onDelete('cascade');
             $table->text('arabic'); // Texte en arabe
             $table->text('translation')->nullable(); // Traduction
-            $table->string('audio_url')->nullable(); // Audio de récitation
             $table->integer('verse_number')->nullable(); // Numéro du verset
             $table->integer('order')->default(0);
             $table->timestamps();

@@ -18,7 +18,7 @@ class UpdateLessonRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return $this->user() && ($this->user()->isTeacher() || $this->user()->isAdmin());
+        return $this->user() && $this->user()->isAdmin();
     }
 
     /**
@@ -35,7 +35,6 @@ class UpdateLessonRequest extends FormRequest
             'description' => ['sometimes', 'required', 'string'],
             'content' => ['nullable', 'string'],
             'video_url' => ['nullable', 'url', 'max:500'],
-            'audio_url' => ['nullable', 'url', 'max:500'],
             'duration' => ['nullable', 'string', 'max:50'],
             'order' => ['nullable', 'integer', 'min:0'],
             'is_locked' => ['nullable', 'boolean'],
@@ -55,7 +54,6 @@ class UpdateLessonRequest extends FormRequest
             'title.required' => 'Le titre de la leçon est requis.',
             'description.required' => 'La description de la leçon est requise.',
             'video_url.url' => 'L\'URL de la vidéo doit être valide.',
-            'audio_url.url' => 'L\'URL de l\'audio doit être valide.',
         ];
     }
 

@@ -13,9 +13,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $id
  * @property int $lesson_id
  * @property string $arabic
- * @property string|null $translation
- * @property string|null $audio_url
- * @property int|null $verse_number
+     * @property string|null $translation
+     * @property int|null $verse_number
  * @property int $order
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
@@ -31,7 +30,6 @@ class Verse extends Model
         'lesson_id',
         'arabic',
         'translation',
-        'audio_url',
         'verse_number',
         'order',
     ];

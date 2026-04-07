@@ -3,42 +3,58 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
- * Course Model
- * 
- * Représente un cours sur la plateforme
- * 
+ * Course — Modèle de cours
+ *
+ * Représente un cours sur la plateforme. Il existe deux types de cours :
+ *
+ * 1. Cours classiques : contiennent des leçons (lessons) avec du contenu structuré
+ * 2. Cours Coran : liés à une sourate (surah_id), la progression se fait par verset
+ *
+ * Un cours appartient toujours à :
+ * - Un instructeur (professeur ou admin qui l'a créé)
+ * - Une catégorie (Tajweed, Mémorisation, Fiqh, etc.)
+ *
+ * Scopes disponibles :
+ * - published() : cours publiés uniquement (visibles par les étudiants)
+ * - featured()  : cours mis en avant sur la page d'accueil
+ *
  * @property int $id
- * @property string $title
- * @property string $slug
- * @property string $description
- * @property int $instructor_id
- * @property int $category_id
- * @property string $level (Débutant, Intermédiaire, Avancé)
- * @property string|null $thumbnail
- * @property string|null $duration
- * @property int $lessons_count
- * @property float|null $price
- * @property float|null $rating
- * @property int $students_count
- * @property bool $featured
- * @property bool $is_published
+ * @property string $title Titre du cours
+ * @property string $slug URL-friendly identifier
+ * @property string $description Description complète
+ * @property int $instructor_id ID de l'instructeur (User)
+ * @property int $category_id ID de la catégorie
+ * @property int|null $surah_id ID de la sourate (pour cours Coran)
+ * @property string $level Niveau requis (Débutant, Intermédiaire, Avancé)
+ * @property string|null $thumbnail URL de l'image du cours
+ * @property string|null $duration Durée estimée (ex: "2h30")
+ * @property int $lessons_count Nombre de leçons
+ * @property float|null $price Prix du cours (null = gratuit)
+ * @property float|null $rating Note moyenne (1-5)
+ * @property int $students_count Nombre d'étudiants inscrits
+ * @property bool $featured Mis en avant sur la page d'accueil
+ * @property bool $is_published Publié et visible par les étudiants
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property \Illuminate\Support\Carbon|null $deleted_at
+ *
+ * @property-read User $instructor
+ * @property-read Category $category
+ * @property-read Surah|null $surah
+ * @property-read \Illuminate\Database\Eloquent\Collection|Lesson[] $lessons
+ * @property-read \Illuminate\Database\Eloquent\Collection|Enrollment[] $enrollments
  */
 class Course extends Model
 {
     use SoftDeletes;
 
     /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
+     * Champs modifiables en masse.
      */
     protected $fillable = [
         'title',
@@ -46,6 +62,7 @@ class Course extends Model
         'description',
         'instructor_id',
         'category_id',
+        'surah_id',
         'level',
         'thumbnail',
         'duration',
@@ -58,26 +75,28 @@ class Course extends Model
     ];
 
     /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
+     * Casts automatiques des attributs.
      */
     protected function casts(): array
     {
         return [
-            'lessons_count' => 'integer',
-            'price' => 'decimal:2',
-            'rating' => 'decimal:2',
+            'lessons_count'  => 'integer',
+            'price'          => 'decimal:2',
+            'rating'         => 'decimal:2',
             'students_count' => 'integer',
-            'featured' => 'boolean',
-            'is_published' => 'boolean',
+            'featured'       => 'boolean',
+            'is_published'   => 'boolean',
         ];
     }
 
+    // -------------------------------------------------------------------------
+    // Relations
+    // -------------------------------------------------------------------------
+
     /**
-     * Get the instructor (user) that owns this course.
+     * Instructeur du cours.
      *
-     * @return BelongsTo
+     * Le professeur ou admin qui a créé ce cours.
      */
     public function instructor(): BelongsTo
     {
@@ -85,9 +104,9 @@ class Course extends Model
     }
 
     /**
-     * Get the category that owns this course.
+     * Catégorie du cours.
      *
-     * @return BelongsTo
+     * Permet de classifier les cours (Tajweed, Fiqh, Histoire, etc.).
      */
     public function category(): BelongsTo
     {
@@ -95,9 +114,20 @@ class Course extends Model
     }
 
     /**
-     * Get the lessons for this course.
+     * Sourate associée (pour les cours Coran).
      *
-     * @return HasMany
+     * Si surah_id est défini, ce cours est lié à une sourate du Coran
+     * et la progression se fait verset par verset.
+     */
+    public function surah(): BelongsTo
+    {
+        return $this->belongsTo(Surah::class);
+    }
+
+    /**
+     * Leçons du cours.
+     *
+     * Triées automatiquement par leur champ 'order'.
      */
     public function lessons(): HasMany
     {
@@ -105,20 +135,23 @@ class Course extends Model
     }
 
     /**
-     * Get the enrollments for this course.
+     * Inscriptions au cours.
      *
-     * @return HasMany
+     * Liste de tous les étudiants inscrits à ce cours.
      */
     public function enrollments(): HasMany
     {
         return $this->hasMany(Enrollment::class);
     }
 
+    // -------------------------------------------------------------------------
+    // Scopes (filtres de requête réutilisables)
+    // -------------------------------------------------------------------------
+
     /**
-     * Scope a query to only include published courses.
+     * Filtrer les cours publiés uniquement.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @return \Illuminate\Database\Eloquent\Builder
+     * Utilisation : Course::published()->get()
      */
     public function scopePublished($query)
     {
@@ -126,10 +159,10 @@ class Course extends Model
     }
 
     /**
-     * Scope a query to only include featured courses.
+     * Filtrer les cours mis en avant.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @return \Illuminate\Database\Eloquent\Builder
+     * Utilisé pour afficher les cours sur la page d'accueil.
+     * Utilisation : Course::featured()->get()
      */
     public function scopeFeatured($query)
     {

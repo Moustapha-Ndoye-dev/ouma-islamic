@@ -36,7 +36,7 @@ const plans: PricingPlan[] = [
     features: [
       "Accès à tous les cours",
       "Suivi de progression avancé",
-      "Téléchargement des audios",
+      "Téléchargement des supports",
       "Support par email",
       "Certificats de réussite",
     ],

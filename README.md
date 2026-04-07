@@ -1,73 +1,152 @@
-# Welcome to your Lovable project
+<div align="center">
+  <img src="docs/readme-banner.png" alt="Ouma Islamic — plateforme d'apprentissage du Coran" width="100%" />
+</div>
 
-## Project info
+<h1 align="center">Ouma Islamic</h1>
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+<p align="center">
+  Plateforme d’apprentissage du <strong>Coran</strong> et des cours associés — interface <strong>React</strong> et API <strong>Laravel</strong>.
+</p>
 
-## How can I edit this code?
+<p align="center">
+  <a href="https://github.com/Moustapha-Ndoye-dev/ouma-islamic">
+    <img src="https://img.shields.io/badge/GitHub-ouma--islamic-181717?style=for-the-badge&logo=github" alt="Dépôt GitHub" />
+  </a>
+  <img src="https://img.shields.io/badge/React-18-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React 18" />
+  <img src="https://img.shields.io/badge/Vite-5-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite 5" />
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/Laravel-12-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel 12" />
+  <img src="https://img.shields.io/badge/PHP-8.2-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP 8.2" />
+  <img src="https://img.shields.io/badge/Sanctum-API-1B1F23?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel Sanctum" />
+</p>
 
-There are several ways of editing your application.
+---
 
-**Use Lovable**
+## Sommaire
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+- [Aperçu](#aperçu)
+- [Fonctionnalités](#fonctionnalités)
+- [Architecture](#architecture)
+- [Prérequis](#prérequis)
+- [Installation rapide](#installation-rapide)
+- [Structure du dépôt](#structure-du-dépôt)
+- [API (aperçu)](#api-aperçu)
+- [Licence](#licence)
 
-Changes made via Lovable will be committed automatically to this repo.
+---
 
-**Use your preferred IDE**
+## Aperçu
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+**Ouma Islamic** est une application web full stack pensée pour l’apprentissage et le suivi pédagogique autour du **Coran** et des **cours** (inscriptions, leçons, progression). Le frontend est une SPA **React** servie par **Vite** ; le backend expose une **API REST** sous **Laravel 12**, avec authentification par jetons via **Laravel Sanctum**.
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+---
 
-Follow these steps:
+## Fonctionnalités
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+- **Authentification** : inscription, connexion, déconnexion, profil utilisateur (`/me`).
+- **Catalogue** : catégories et cours (consultation publique ; création / mise à jour selon rôles et routes protégées).
+- **Parcours étudiant** : inscriptions aux cours, démarrage de parcours, suivi de progression sur les leçons.
+- **Coran** : consultation des sourates et versets ; progression de mémorisation côté API (parcours séquentiel selon les règles métier).
+- **Notifications** : support des notifications applicatives (canal base de données côté Laravel).
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+*(Le détail des endpoints est défini dans `backend/routes/api.php`.)*
 
-# Step 3: Install the necessary dependencies.
-npm i
+---
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+## Architecture
+
+| Couche | Technologie |
+|--------|-------------|
+| Interface | React 18, React Router, TanStack Query, composants UI (Radix / shadcn), Tailwind CSS |
+| Build frontend | Vite 5, TypeScript |
+| API | Laravel 12, PHP 8.2 |
+| Auth API | Laravel Sanctum (`auth:sanctum` sur les routes protégées) |
+| Données | MySQL (ou SGBD supporté par Laravel), migrations et seeders dans `backend/database/` |
+
+Le client HTTP (Axios) dialogue avec l’API en **`/api/v1`** (préfixe Laravel + groupe `v1`).
+
+---
+
+## Prérequis
+
+- **Node.js** 18+ (recommandé LTS)
+- **PHP** 8.2+ et **Composer**
+- **MySQL** (ou autre driver configuré dans Laravel)
+- Extensions PHP usuelles pour Laravel (openssl, pdo, mbstring, etc.)
+
+---
+
+## Installation rapide
+
+### 1. Cloner le dépôt
+
+```bash
+git clone https://github.com/Moustapha-Ndoye-dev/ouma-islamic.git
+cd ouma-islamic
+```
+
+### 2. Frontend (racine du projet)
+
+```bash
+npm install
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+Par défaut, le serveur de développement Vite utilise le port **8081** (voir `vite.config.ts`).
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+### 3. Backend (`backend/`)
 
-**Use GitHub Codespaces**
+```bash
+cd backend
+composer install
+copy .env.example .env   # sous Windows PowerShell : Copy-Item .env.example .env
+php artisan key:generate
+```
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+Configurer la base dans `.env`, puis :
 
-## What technologies are used for this project?
+```bash
+php artisan migrate --seed
+php artisan serve
+```
 
-This project is built with:
+Adapter l’URL de l’API côté frontend (variables d’environnement / constantes) pour pointer vers l’instance Laravel (souvent `http://127.0.0.1:8000`).
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+Pour plus de détails sur l’API, voir **`backend/README.md`**.
 
-## How can I deploy this project?
+---
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+## Structure du dépôt
 
-## Can I connect a custom domain to my Lovable project?
+```
+ouma-islamic/
+├── docs/
+│   └── readme-banner.png      # Bannière utilisée en tête de ce README
+├── src/                       # Application React (pages, composants, services API)
+├── public/                    # Assets statiques
+├── backend/                   # API Laravel (contrôleurs, modèles, migrations, tests)
+├── package.json               # Scripts et dépendances frontend
+└── README.md                  # Ce fichier
+```
 
-Yes, you can!
+---
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+## API (aperçu)
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+- **Préfixe** : `/api/v1`
+- **Public** : inscription, connexion, catalogue cours/catégories, lecture Coran (sourates / versets).
+- **Protégé** (Bearer token Sanctum) : déconnexion, profil, gestion cours/leçons selon permissions, inscriptions, progression leçons / versets, notifications.
+
+Fichier de référence : **`backend/routes/api.php`**.
+
+---
+
+## Licence
+
+Projet développé dans un cadre privé / académique — droits réservés sauf mention contraire dans le dépôt.
+
+<p align="center">
+  <i>« Chercher la science est une obligation pour tout musulman. »</i><br />
+  <small>(hadith rapporté par Ibn Majah)</small>
+</p>

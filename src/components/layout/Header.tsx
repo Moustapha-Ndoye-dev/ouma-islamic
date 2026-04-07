@@ -1,21 +1,43 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Menu, X, BookOpen } from "lucide-react";
+import { Menu, X, BookOpen, LogOut, Settings, LayoutDashboard, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import ThemeToggle from "@/components/ThemeToggle";
+import { useCurrentUser, isAuthenticated } from "@/hooks/useCurrentUser";
+import { useAuth } from "@/hooks/useAuth";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { ROUTES } from "@/config/routes";
+import { UserAvatar } from "@/components/shared/components/UserAvatar";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
+  const currentUser = useCurrentUser();
+  const { logout } = useAuth();
+  const authenticated = isAuthenticated();
   const isHomePage = location.pathname === "/";
 
   const navLinks = [
-    { label: "Accueil", href: isHomePage ? "#accueil" : "/" },
     { label: "Cours", href: "/courses" },
-    { label: "Fonctionnalités", href: isHomePage ? "#fonctionnalites" : "/#fonctionnalites" },
-    { label: "Tarifs", href: isHomePage ? "#tarifs" : "/#tarifs" },
   ];
+
+  const getDashboardRoute = () => {
+    return ROUTES.STUDENT_DASHBOARD;
+  };
+
+  const handleLogout = async () => {
+    await logout();
+    setIsMenuOpen(false);
+  };
 
   return (
     <>
@@ -39,7 +61,7 @@ const Header = () => {
             <nav className="hidden lg:flex items-center gap-8">
               {navLinks.map((link) => {
                 const isActive = link.href === location.pathname;
-                
+
                 if (link.href.startsWith("/") && !link.href.includes("#")) {
                   return (
                     <Link
@@ -54,7 +76,7 @@ const Header = () => {
                     </Link>
                   );
                 }
-                
+
                 return (
                   <a
                     key={link.label}
@@ -67,19 +89,69 @@ const Header = () => {
               })}
             </nav>
 
+
+
+
             {/* CTA Buttons */}
             <div className="hidden lg:flex items-center gap-3">
               <ThemeToggle />
-              <Link to="/login">
-                <Button variant="ghost" size="sm">
-                  Connexion
-                </Button>
-              </Link>
-              <Link to="/register">
-                <Button size="sm" className="neu-button px-5">
-                  S'inscrire
-                </Button>
-              </Link>
+              {authenticated && currentUser && <NotificationBell />}
+              {authenticated && currentUser ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="sm" className="gap-2">
+                      <UserAvatar
+                        src={currentUser.avatar}
+                        name={`${currentUser.firstName} ${currentUser.lastName}`}
+                        size="sm"
+                      />
+                      <span className="hidden xl:inline">{currentUser.firstName}</span>
+                      <ChevronDown className="w-4 h-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-56">
+                    <DropdownMenuLabel>
+                      <div className="flex flex-col space-y-1">
+                        <p className="text-sm font-medium">
+                          {currentUser.firstName} {currentUser.lastName}
+                        </p>
+                        <p className="text-xs text-muted-foreground">{currentUser.email}</p>
+                      </div>
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem asChild>
+                      <Link to={getDashboardRoute()} className="cursor-pointer">
+                        <LayoutDashboard className="mr-2 h-4 w-4" />
+                        Tableau de bord
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link to={ROUTES.STUDENT_SETTINGS} className="cursor-pointer">
+                        <Settings className="mr-2 h-4 w-4" />
+                        Paramètres du compte
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={handleLogout} className="cursor-pointer text-destructive">
+                      <LogOut className="mr-2 h-4 w-4" />
+                      Déconnexion
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : (
+                <>
+                  <Link to="/login">
+                    <Button variant="ghost" size="sm">
+                      Connexion
+                    </Button>
+                  </Link>
+                  <Link to="/register">
+                    <Button size="sm" className="neu-button px-5">
+                      S'inscrire
+                    </Button>
+                  </Link>
+                </>
+              )}
             </div>
 
             {/* Mobile & Tablet Theme Toggle & Menu */}
@@ -98,13 +170,19 @@ const Header = () => {
       </header>
 
       {/* Mobile Menu Overlay - Outside header, full viewport */}
-      <div
-        className={cn(
-          "lg:hidden fixed inset-0 z-[9998] bg-foreground/60 backdrop-blur-md transition-opacity duration-300",
-          isMenuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
-        )}
-        onClick={() => setIsMenuOpen(false)}
-      />
+      {isMenuOpen && (
+        <button
+          type="button"
+          className="lg:hidden fixed inset-0 z-[9998] bg-foreground/60 backdrop-blur-md transition-opacity duration-300 opacity-100"
+          onClick={() => setIsMenuOpen(false)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              setIsMenuOpen(false);
+            }
+          }}
+          aria-label="Fermer le menu"
+        />
+      )}
 
       {/* Mobile Menu Panel - Outside header, full viewport */}
       <div
@@ -141,8 +219,8 @@ const Header = () => {
                     to={link.href}
                     className={cn(
                       "px-4 py-3 text-base font-medium rounded-lg transition-colors",
-                      link.href === location.pathname 
-                        ? "text-primary bg-primary/10" 
+                      link.href === location.pathname
+                        ? "text-primary bg-primary/10"
                         : "text-foreground hover:text-primary hover:bg-accent"
                     )}
                     onClick={() => setIsMenuOpen(false)}
@@ -151,7 +229,7 @@ const Header = () => {
                   </Link>
                 );
               }
-              
+
               return (
                 <a
                   key={link.label}
@@ -167,16 +245,48 @@ const Header = () => {
 
           {/* CTA Buttons */}
           <div className="p-4 border-t border-border flex flex-col gap-3">
-            <Link to="/login" onClick={() => setIsMenuOpen(false)} className="w-full">
-              <Button variant="outline" className="w-full">
-                Connexion
-              </Button>
-            </Link>
-            <Link to="/register" onClick={() => setIsMenuOpen(false)} className="w-full">
-              <Button className="w-full neu-button">
-                S'inscrire
-              </Button>
-            </Link>
+            {authenticated && currentUser ? (
+              <>
+                <div className="px-4 py-2 border-b border-border mb-2">
+                  <p className="text-sm font-medium">{currentUser.firstName} {currentUser.lastName}</p>
+                  <p className="text-xs text-muted-foreground">{currentUser.email}</p>
+                </div>
+                <Link to={getDashboardRoute()} onClick={() => setIsMenuOpen(false)} className="w-full">
+                  <Button variant="outline" className="w-full justify-start gap-2">
+                    <LayoutDashboard className="w-4 h-4" />
+                    Tableau de bord
+                  </Button>
+                </Link>
+                <Link to={ROUTES.STUDENT_SETTINGS} onClick={() => setIsMenuOpen(false)} className="w-full">
+                  <Button variant="outline" className="w-full justify-start gap-2">
+                    <Settings className="w-4 h-4" />
+                    Paramètres
+                  </Button>
+                </Link>
+                <Button
+                  variant="outline"
+                  className="w-full justify-start gap-2 text-destructive hover:text-destructive"
+                  onClick={handleLogout}
+                  type="button"
+                >
+                  <LogOut className="w-4 h-4" />
+                  Déconnexion
+                </Button>
+              </>
+            ) : (
+              <>
+                <Link to="/login" onClick={() => setIsMenuOpen(false)} className="w-full">
+                  <Button variant="outline" className="w-full">
+                    Connexion
+                  </Button>
+                </Link>
+                <Link to="/register" onClick={() => setIsMenuOpen(false)} className="w-full">
+                  <Button className="w-full neu-button">
+                    S'inscrire
+                  </Button>
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </div>

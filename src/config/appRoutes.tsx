@@ -21,30 +21,31 @@ import CoursesList from "@/features/courses/pages/CoursesList";
 import CourseDetail from "@/features/courses/pages/CourseDetail";
 import LessonDetail from "@/features/courses/pages/LessonDetail";
 
+// Quran Pages
+import QuranCourses from "@/features/quran/pages/QuranCourses";
+import QuranAssessment from "@/features/quran/pages/QuranAssessment";
+import QuranSurahDetail from "@/features/quran/pages/QuranSurahDetail";
+
 // Dashboard Pages
 import StudentDashboard from "@/features/dashboard/pages/StudentDashboard";
-import TeacherDashboard from "@/features/dashboard/pages/TeacherDashboard";
-import AdminDashboard from "@/features/dashboard/pages/AdminDashboard";
 
 // Student Pages
 import MyCourses from "@/features/student/pages/MyCourses";
 import StudentProgress from "@/features/student/pages/StudentProgress";
+import StudentEnrollments from "@/features/student/pages/StudentEnrollments";
 
-// Teacher Pages
-import TeacherCourses from "@/features/teacher/pages/TeacherCourses";
-import CourseForm from "@/features/teacher/pages/CourseForm";
-import TeacherStudents from "@/features/teacher/pages/TeacherStudents";
-
-// Admin Pages
-import UserManagement from "@/features/admin/pages/UserManagement";
-import CourseManagement from "@/features/admin/pages/CourseManagement";
+// Account Pages
+import Settings from "@/features/account/pages/Settings";
 
 export const AppRoutes = () => (
   <Routes>
     {/* Public Pages */}
     <Route path={ROUTES.HOME} element={<Home />} />
     <Route path={ROUTES.COURSES} element={<CoursesList />} />
+    <Route path={ROUTES.QURAN_COURSES} element={<QuranCourses />} />
+    <Route path={ROUTES.QURAN_ASSESSMENT} element={<QuranAssessment />} />
     <Route path="/course/:id" element={<CourseDetail />} />
+    <Route path="/course/quran/:surahId" element={<QuranSurahDetail />} />
     <Route path="/course/:courseId/lesson/:lessonId" element={<LessonDetail />} />
 
     {/* Auth Pages */}
@@ -57,20 +58,8 @@ export const AppRoutes = () => (
     <Route path={ROUTES.STUDENT_DASHBOARD} element={<StudentDashboard />} />
     <Route path={ROUTES.STUDENT_COURSES} element={<MyCourses />} />
     <Route path={ROUTES.STUDENT_PROGRESS} element={<StudentProgress />} />
-
-    {/* Teacher Dashboard */}
-    <Route path={ROUTES.TEACHER_DASHBOARD} element={<TeacherDashboard />} />
-    <Route path={ROUTES.TEACHER_COURSES} element={<TeacherCourses />} />
-    <Route path={ROUTES.TEACHER_COURSE_NEW} element={<CourseForm />} />
-    <Route path="/teacher/courses/:id/edit" element={<CourseForm />} />
-    <Route path={ROUTES.TEACHER_STUDENTS} element={<TeacherStudents />} />
-
-    {/* Admin Dashboard */}
-    <Route path={ROUTES.ADMIN_DASHBOARD} element={<AdminDashboard />} />
-    <Route path={ROUTES.ADMIN_USERS} element={<UserManagement />} />
-    <Route path={ROUTES.ADMIN_COURSES} element={<CourseManagement />} />
-    <Route path={ROUTES.ADMIN_COURSE_NEW} element={<CourseForm />} />
-    <Route path="/admin/courses/:id/edit" element={<CourseForm />} />
+    <Route path={ROUTES.STUDENT_ENROLLMENTS} element={<StudentEnrollments />} />
+    <Route path={ROUTES.STUDENT_SETTINGS} element={<Settings />} />
 
     {/* 404 */}
     <Route path="*" element={<NotFound />} />

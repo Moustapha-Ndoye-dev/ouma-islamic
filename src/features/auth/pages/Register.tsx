@@ -5,13 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 
@@ -248,22 +241,6 @@ const Register = () => {
                   </div>
                 </div>
 
-                {/* Role */}
-                <div className="space-y-2">
-                  <Label htmlFor="role">Je suis un(e)</Label>
-                  <Select
-                    value={formData.role}
-                    onValueChange={(value) => setFormData({ ...formData, role: value })}
-                  >
-                    <SelectTrigger className="h-12">
-                      <SelectValue placeholder="Sélectionnez votre rôle" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="student">Étudiant(e)</SelectItem>
-                      <SelectItem value="teacher">Professeur</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
               </>
             ) : (
               <>

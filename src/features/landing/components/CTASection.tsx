@@ -7,9 +7,9 @@ const CTASection = () => {
   const { ref, isVisible } = useScrollAnimation<HTMLDivElement>();
 
   const benefits = [
-    "Inscription 100% gratuite",
+    "Inscription simple et rapide",
     "Accès immédiat aux cours",
-    "Aucune carte requise",
+    "Apprentissage à votre rythme",
   ];
 
   return (
@@ -59,7 +59,7 @@ const CTASection = () => {
               size="lg" 
               className="bg-primary-foreground text-primary hover:bg-primary-foreground/90 text-sm sm:text-base px-6 sm:px-8 py-5 sm:py-6 shadow-xl group"
             >
-              Créer un compte gratuit
+              Créer mon compte
               <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 ml-2 group-hover:translate-x-1 transition-transform" />
             </Button>
             <Button 

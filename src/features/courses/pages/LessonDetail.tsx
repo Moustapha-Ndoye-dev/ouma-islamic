@@ -11,7 +11,6 @@ import {
   CheckCircle2,
   Clock,
   FileText,
-  Headphones,
   Video,
   ChevronDown,
   ChevronUp,
@@ -31,7 +30,6 @@ const lessonData = {
   description: "Dans cette leçon, nous allons étudier en détail les règles du Noon Sakinah (نون ساكنة) et du Tanween. Ces règles sont fondamentales pour une récitation correcte du Coran.",
   duration: "25 min",
   videoUrl: "/placeholder.svg",
-  audioUrl: "#",
   content: `
     <h2>Introduction au Noon Sakinah</h2>
     <p>Le Noon Sakinah (نون ساكنة) est une lettre Noon sans voyelle. Elle peut apparaître au milieu ou à la fin d'un mot. Le Tanween (ً ٍ ٌ) représente un Noon Sakinah à la fin d'un nom.</p>
@@ -181,14 +179,10 @@ const LessonDetail = () => {
 
             {/* Tabs */}
             <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-8">
-              <TabsList className="grid w-full grid-cols-4 max-w-lg">
+              <TabsList className="grid w-full grid-cols-3 max-w-lg">
                 <TabsTrigger value="video" className="gap-2">
                   <Video className="w-4 h-4" />
                   <span className="hidden sm:inline">Vidéo</span>
-                </TabsTrigger>
-                <TabsTrigger value="audio" className="gap-2">
-                  <Headphones className="w-4 h-4" />
-                  <span className="hidden sm:inline">Audio</span>
                 </TabsTrigger>
                 <TabsTrigger value="text" className="gap-2">
                   <FileText className="w-4 h-4" />
@@ -203,30 +197,6 @@ const LessonDetail = () => {
               <TabsContent value="video" className="mt-6">
                 <div className="prose prose-lg max-w-none dark:prose-invert">
                   <p className="text-muted-foreground">{lessonData.description}</p>
-                </div>
-              </TabsContent>
-
-              <TabsContent value="audio" className="mt-6">
-                <div className="neu-card p-6">
-                  <h3 className="font-serif font-bold text-lg mb-4">Récitation audio</h3>
-                  <div className="flex items-center gap-4 p-4 bg-muted rounded-lg">
-                    <button
-                      onClick={() => setIsPlaying(!isPlaying)}
-                      className="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-primary-foreground hover:bg-primary/90 transition-colors"
-                    >
-                      {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
-                    </button>
-                    <div className="flex-1">
-                      <Progress value={progress} className="h-2 mb-2" />
-                      <div className="flex justify-between text-xs text-muted-foreground">
-                        <span>2:15</span>
-                        <span>5:30</span>
-                      </div>
-                    </div>
-                    <Button variant="ghost" size="icon">
-                      <Download className="w-5 h-5" />
-                    </Button>
-                  </div>
                 </div>
               </TabsContent>
 

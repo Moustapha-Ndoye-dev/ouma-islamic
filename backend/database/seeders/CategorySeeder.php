@@ -14,57 +14,36 @@ class CategorySeeder extends Seeder
     {
         $categories = [
             [
-                'name' => 'Tajweed',
-                'slug' => 'tajweed',
-                'description' => 'Apprenez les règles de récitation coranique avec précision et beauté.',
+                'name' => 'Al Quran',
+                'slug' => 'al-quran',
+                'description' => 'Tous les cours liés au Saint Coran : récitation, mémorisation, compréhension et exégèse.',
                 'icon' => 'book',
                 'order' => 1,
                 'is_active' => true,
             ],
             [
-                'name' => 'Mémorisation',
-                'slug' => 'memorisation',
-                'description' => 'Mémorisez le Coran avec des méthodes éprouvées et un suivi personnalisé.',
-                'icon' => 'graduation-cap',
+                'name' => 'Apprentissage du Coran',
+                'slug' => 'apprentissage-du-coran',
+                'description' => 'Cours de lecture et récitation du Coran avec les règles de Tajwid.',
+                'icon' => 'book-open',
                 'order' => 2,
                 'is_active' => true,
             ],
             [
-                'name' => 'Langue Arabe',
-                'slug' => 'langue-arabe',
-                'description' => 'Maîtrisez la langue arabe pour mieux comprendre le Coran.',
-                'icon' => 'language',
+                'name' => 'Alphabet Arabe',
+                'slug' => 'alphabet-arabe',
+                'description' => 'Apprenez les bases de l\'alphabet arabe : lettres, prononciation, écriture et règles fondamentales.',
+                'icon' => 'a',
                 'order' => 3,
-                'is_active' => true,
-            ],
-            [
-                'name' => 'Tafsir',
-                'slug' => 'tafsir',
-                'description' => 'Découvrez l\'exégèse et l\'interprétation des versets coraniques.',
-                'icon' => 'book-open',
-                'order' => 4,
-                'is_active' => true,
-            ],
-            [
-                'name' => 'Fiqh',
-                'slug' => 'fiqh',
-                'description' => 'Étudiez la jurisprudence islamique et les règles pratiques.',
-                'icon' => 'scale',
-                'order' => 5,
-                'is_active' => true,
-            ],
-            [
-                'name' => 'Histoire Islamique',
-                'slug' => 'histoire-islamique',
-                'description' => 'Explorez l\'histoire de l\'Islam et des civilisations musulmanes.',
-                'icon' => 'history',
-                'order' => 6,
                 'is_active' => true,
             ],
         ];
 
         foreach ($categories as $category) {
-            Category::create($category);
+            Category::updateOrCreate(
+                ['slug' => $category['slug']],
+                $category
+            );
         }
     }
 }

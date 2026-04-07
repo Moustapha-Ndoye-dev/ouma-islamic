@@ -19,7 +19,7 @@ class UpdateCourseRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return $this->user() && ($this->user()->isTeacher() || $this->user()->isAdmin());
+        return $this->user() && $this->user()->isAdmin();
     }
 
     /**
@@ -36,6 +36,7 @@ class UpdateCourseRequest extends FormRequest
             'slug' => ['nullable', 'string', 'max:255', Rule::unique('courses', 'slug')->ignore($courseId)],
             'description' => ['sometimes', 'required', 'string'],
             'category_id' => ['sometimes', 'required', 'integer', 'exists:categories,id'],
+            'surah_id' => ['nullable', 'integer', 'exists:surahs,id'],
             'level' => ['sometimes', 'required', 'string', Rule::in(['Débutant', 'Intermédiaire', 'Avancé'])],
             'thumbnail' => ['nullable', 'string', 'max:255'],
             'duration' => ['nullable', 'string', 'max:50'],
