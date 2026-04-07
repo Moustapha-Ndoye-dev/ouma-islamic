@@ -142,13 +142,4 @@ ouma-islamic/
 
 Fichier de référence : **`backend/routes/api.php`**.
 
----
 
-## Licence
-
-Projet développé dans un cadre privé / académique — droits réservés sauf mention contraire dans le dépôt.
-
-<p align="center">
-  <i>« Chercher la science est une obligation pour tout musulman. »</i><br />
-  <small>(hadith rapporté par Ibn Majah)</small>
-</p>
